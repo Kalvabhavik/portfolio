@@ -5,7 +5,7 @@ import Image from "next/image";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ExperienceMarkerColor, SectionId, ThemeMode } from "@/types/portfolio";
-import { StudioStages } from "./StudioStages";
+import { STAGE_X, StudioStages } from "./StudioStages";
 
 export interface PortfolioCanvasProps {
   activeSection: SectionId;
@@ -151,7 +151,7 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
   heroScrollProgress,
   lookOffset,
 }) => {
-  const lookTargetRef = useRef(new THREE.Vector3(0, 0.86, 0));
+  const lookTargetRef = useRef(new THREE.Vector3(STAGE_X[activeSection], 0.86, 0));
 
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
@@ -164,44 +164,59 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
     const dt = Math.min(delta, 0.05);
     const cam = state.camera;
 
-    // Smooth camera position & lookAt transitions per activeSection
+    // Smooth continuous camera glide directly toward STAGE_X[activeSection] (no double-lag)
+    const stageX = STAGE_X[activeSection];
     const preset = getCameraPreset(activeSection, heroScrollProgress);
     const parallaxX = activeSection === "about" ? 0 : lookOffset[0] * 0.18;
     const parallaxY = activeSection === "about" ? 0 : -lookOffset[1] * 0.1;
 
     cam.position.x = THREE.MathUtils.damp(
       cam.position.x,
-      preset.pos[0] + parallaxX,
-      6.5,
+      stageX + preset.pos[0] + parallaxX,
+      8.0,
       dt
     );
     cam.position.y = THREE.MathUtils.damp(
       cam.position.y,
       preset.pos[1] + parallaxY,
-      6.5,
+      7.5,
       dt
     );
-    cam.position.z = THREE.MathUtils.damp(cam.position.z, preset.pos[2], 6.5, dt);
+    cam.position.z = THREE.MathUtils.damp(cam.position.z, preset.pos[2], 7.5, dt);
 
     lookTargetRef.current.x = THREE.MathUtils.damp(
       lookTargetRef.current.x,
-      preset.lookAt[0],
-      7,
+      stageX + preset.lookAt[0],
+      8.5,
       dt
     );
     lookTargetRef.current.y = THREE.MathUtils.damp(
       lookTargetRef.current.y,
       preset.lookAt[1],
-      7,
+      8.0,
       dt
     );
     lookTargetRef.current.z = THREE.MathUtils.damp(
       lookTargetRef.current.z,
       preset.lookAt[2],
-      7,
+      8.0,
       dt
     );
     cam.lookAt(lookTargetRef.current);
+
+    // Keep studio lights & shadow frustum riding smoothly with the camera anchor
+    const lightAnchorX = lookTargetRef.current.x;
+    if (keyLightRef.current) {
+      keyLightRef.current.position.x = lightAnchorX + 5.5;
+      keyLightRef.current.target.position.set(lightAnchorX, 0.6, 0);
+      keyLightRef.current.target.updateMatrixWorld();
+    }
+    if (fillLightRef.current) {
+      fillLightRef.current.position.x = lightAnchorX - 6;
+    }
+    if (rimLightRef.current) {
+      rimLightRef.current.position.x = lightAnchorX - 2;
+    }
 
     // Adaptive Day/Dusk/Night lighting damping
     const lp = LIGHTING_PRESETS[theme];
@@ -294,9 +309,9 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
         color="#c4b5fd"
       />
 
-      {/* Transparent studio shadow catcher blending seamlessly with CSS gradient backdrop */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
-        <planeGeometry args={[64, 64]} />
+      {/* Transparent studio shadow catcher spanning all studio stages */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[72, -0.002, 0]} receiveShadow>
+        <planeGeometry args={[240, 64]} />
         <shadowMaterial ref={shadowMatRef} transparent opacity={0.14} color="#1e1b2e" />
       </mesh>
     </>
