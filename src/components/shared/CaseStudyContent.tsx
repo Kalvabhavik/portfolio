@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { withBasePath } from "@/lib/site";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -172,7 +173,7 @@ export function CaseStudyContent({ project }: CaseStudyContentProps) {
               >
                 <div className="relative aspect-[16/10] w-full bg-[#11121a]">
                   <Image
-                    src={shot.src}
+                    src={withBasePath(shot.src)}
                     alt={shot.alt}
                     fill
                     loading="eager"

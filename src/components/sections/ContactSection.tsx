@@ -4,24 +4,32 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { PROFILE_CONFIG } from "@/data/portfolio";
 
 interface ContactSectionProps {
+  isActive?: boolean;
   onOpenContact: () => void;
 }
 
-export function ContactSection({ onOpenContact }: ContactSectionProps) {
+export function ContactSection({
+  isActive = true,
+  onOpenContact,
+}: ContactSectionProps) {
   return (
     <section
       id="contact"
       aria-label="Contact"
       className="relative w-full pointer-events-none lg:min-h-[105vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between">
           <div aria-hidden="true" className="h-2" />
 
           {/* Main split matching reference Contact frame */}
           <div className="my-auto grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left Side: CTA & Direct Links */}
-            <div className="pointer-events-auto lg:col-span-6 space-y-5">
+            <div className={`${isActive ? "pointer-events-auto" : "pointer-events-auto lg:pointer-events-none"} lg:col-span-6 space-y-5`}>
               <p className="section-kicker">( LET&apos;S BUILD SOMETHING )</p>
               <h2 className="text-4xl font-extrabold tracking-[-0.035em] text-ink-strong leading-[0.98] sm:text-6xl">
                 Have an intelligent system or product in mind?

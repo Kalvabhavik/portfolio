@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { memo, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import type { ExperienceMarkerColor, SectionId, ThemeMode } from "@/types/portfolio";
@@ -9,27 +9,31 @@ import { KalvaAvatar } from "./KalvaAvatar";
 
 export const STAGE_X: Record<SectionId, number> = {
   hero: 0,
-  about: 24,
-  craft: 48,
-  ai: 72,
-  work: 96,
-  path: 120,
-  contact: 144,
+  about: 14,
+  craft: 28,
+  ai: 42,
+  work: 56,
+  path: 70,
+  contact: 86,
 };
 
 export interface StudioStagesProps {
   activeSection: SectionId;
   theme: ThemeMode;
-  heroScrollProgress: number;
+  heroScrollProgress?: number;
+  heroScrollProgressRef?: React.MutableRefObject<number>;
+  heroIsPartB?: boolean;
   activeCraftIndex: number;
   activePillarIndex: number;
   activeWorkIndex?: number;
   pathIndex: number;
   pathProgress?: number;
+  pathProgressRef?: React.MutableRefObject<number | undefined>;
   pathMarkers: ExperienceMarkerColor[];
   deskRotationY?: number;
   deskRotationRef?: React.MutableRefObject<number>;
   lookOffset?: [number, number];
+  lookOffsetRef?: React.MutableRefObject<[number, number]>;
   onSelectPathIndex?: (index: number) => void;
   onHeroKeyClick?: (letter: string, index: number) => void;
 }
@@ -390,23 +394,38 @@ function buildRoundedWindowGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-export const StudioStages: React.FC<StudioStagesProps> = ({
-  activeSection,
+const CRAFT_STAGE_POS: [number, number, number] = [STAGE_X.craft, 0, 0];
+const AI_STAGE_POS: [number, number, number] = [STAGE_X.ai, 0, 0];
+const WORK_STAGE_POS: [number, number, number] = [STAGE_X.work, 0, 0];
+const PATH_STAGE_POS: [number, number, number] = [STAGE_X.path, 0, 0];
+const CONTACT_STAGE_POS: [number, number, number] = [STAGE_X.contact + 2.05, -0.24, 0];
+const HERO_STAGE_POS: [number, number, number] = [STAGE_X.hero, 0, 0];
+const ABOUT_STAGE_POS: [number, number, number] = [STAGE_X.about - 1.55, 0, 0];
+const PRESENT_AVATAR_POS: [number, number, number] = [-0.25, 0, 0];
+const WORK_AVATAR_INIT_POS: [number, number, number] = [-3.0, 0.05, 0.25];
+const PATH_AVATAR_POS: [number, number, number] = [-0.95, 0.03, 0.1];
+const PATH_AVATAR_ROT: [number, number, number] = [0, Math.PI / 2, 0];
+
+export const StudioStages: React.FC<StudioStagesProps> = memo(({
   theme,
-  heroScrollProgress,
+  heroScrollProgress = 0,
+  heroScrollProgressRef,
+  heroIsPartB,
   activeCraftIndex,
   activePillarIndex,
   activeWorkIndex = 0,
   pathIndex,
   pathProgress,
+  pathProgressRef,
   pathMarkers,
   deskRotationY = 0.58,
   deskRotationRef,
-  lookOffset = [0, 0],
+  lookOffset,
+  lookOffsetRef,
   onSelectPathIndex,
   onHeroKeyClick,
 }) => {
-  // Stage visibility groups (smoothly scaled & hidden when inactive)
+  // Stage visibility groups (driven smoothly by camera X in useFrame)
   const heroGroupRef = useRef<THREE.Group>(null);
   const aboutGroupRef = useRef<THREE.Group>(null);
   const craftGroupRef = useRef<THREE.Group>(null);
@@ -418,10 +437,20 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   // Hero morph refs
   const heroKeyRefs = useRef<Array<THREE.Group | null>>([]);
   const heroAvatarSeatRef = useRef<THREE.Group>(null);
-  const heroAvatarPose = heroScrollProgress > 0.52 ? "keyboard-sit" : "hero-sit";
+  const heroAvatarPose =
+    typeof heroIsPartB === "boolean"
+      ? heroIsPartB
+        ? "keyboard-sit"
+        : "hero-sit"
+      : heroScrollProgress > 0.52
+        ? "keyboard-sit"
+        : "hero-sit";
 
   // About interactive desk rotation ref
   const deskRigRef = useRef<THREE.Group>(null);
+
+  // Work avatar subtle turn ref
+  const workAvatarRef = useRef<THREE.Group>(null);
 
   // Craft & AI icon refs
   const craftIconRefs = useRef<Array<THREE.Group | null>>([]);
@@ -433,6 +462,13 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   const walkPhaseRef = useRef(0);
   const prevTrackOffsetRef = useRef(0);
   const currentTrackOffsetRef = useRef(0);
+
+  // Initialize initial desk rotation once without resetting during drag/re-renders
+  useEffect(() => {
+    if (deskRigRef.current) {
+      deskRigRef.current.rotation.y = deskRotationRef ? deskRotationRef.current : deskRotationY;
+    }
+  }, [deskRotationRef, deskRotationY]);
 
   // Shared sculpted icon geometries
   const iconGeos = useMemo(
@@ -448,27 +484,30 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   const monitorTexture = useMemo(() => getMonitorScreenTexture(), []);
   const chairLogoTexture = useMemo(() => getChairLogoTexture(), []);
 
-  // Keep all 7 studio stages spaced along X (24m apart) and cull only far-off stages
-  // so camera glides smoothly across the studio between adjacent sections.
-  const activeStageX = STAGE_X[activeSection];
-  const isNearActive = (section: SectionId) =>
-    Math.abs(STAGE_X[section] - activeStageX) <= 28;
-
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.1);
     const t = state.clock.getElapsedTime();
+    const camX = state.camera.position.x;
 
-    if (heroGroupRef.current) heroGroupRef.current.visible = isNearActive("hero");
-    if (aboutGroupRef.current) aboutGroupRef.current.visible = isNearActive("about");
-    if (craftGroupRef.current) craftGroupRef.current.visible = isNearActive("craft");
-    if (aiGroupRef.current) aiGroupRef.current.visible = isNearActive("ai");
-    if (workGroupRef.current) workGroupRef.current.visible = isNearActive("work");
-    if (pathGroupRef.current) pathGroupRef.current.visible = isNearActive("path");
-    if (contactGroupRef.current) contactGroupRef.current.visible = isNearActive("contact");
+    // Cull only stages well outside the camera pan window so glides never hit empty gaps
+    const isNearCamera = (section: SectionId) =>
+      Math.abs(STAGE_X[section] - camX) <= (section === "path" ? 15.2 : 19);
+
+    if (heroGroupRef.current) heroGroupRef.current.visible = isNearCamera("hero");
+    if (aboutGroupRef.current) aboutGroupRef.current.visible = isNearCamera("about");
+    if (craftGroupRef.current) craftGroupRef.current.visible = isNearCamera("craft");
+    if (aiGroupRef.current) aiGroupRef.current.visible = isNearCamera("ai");
+    if (workGroupRef.current) workGroupRef.current.visible = isNearCamera("work");
+    if (pathGroupRef.current) pathGroupRef.current.visible = isNearCamera("path");
+    if (contactGroupRef.current) contactGroupRef.current.visible = isNearCamera("contact");
+
+    const liveHeroProgress = heroScrollProgressRef
+      ? heroScrollProgressRef.current
+      : heroScrollProgress;
 
     // 1. HERO MORPH: Giant purple keycap + orbiting keys -> 2-row KALVA / BHAVIK keyboard
     if (heroGroupRef.current?.visible) {
-      const morph = THREE.MathUtils.smoothstep(heroScrollProgress, 0.06, 0.56);
+      const morph = THREE.MathUtils.smoothstep(liveHeroProgress, 0.06, 0.56);
       HERO_KEYS.forEach((spec, idx) => {
         const g = heroKeyRefs.current[idx];
         if (!g) return;
@@ -493,15 +532,15 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
         const kbKeyScale = idx === 0 ? 1.12 : 1.06;
         const targetScale = THREE.MathUtils.lerp(spec.orbitScale, kbKeyScale, morph);
 
-        g.position.x = THREE.MathUtils.damp(g.position.x, targetX, 9, dt);
-        g.position.y = THREE.MathUtils.damp(g.position.y, targetY, 9, dt);
-        g.position.z = THREE.MathUtils.damp(g.position.z, targetZ, 9, dt);
+        g.position.x = THREE.MathUtils.damp(g.position.x, targetX, 11, dt);
+        g.position.y = THREE.MathUtils.damp(g.position.y, targetY, 11, dt);
+        g.position.z = THREE.MathUtils.damp(g.position.z, targetZ, 11, dt);
 
-        g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetRx, 9, dt);
-        g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetRy, 9, dt);
-        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, targetRz, 9, dt);
+        g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetRx, 11, dt);
+        g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetRy, 11, dt);
+        g.rotation.z = THREE.MathUtils.damp(g.rotation.z, targetRz, 11, dt);
 
-        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 9, dt);
+        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 11, dt);
         g.scale.setScalar(s);
       });
 
@@ -512,12 +551,12 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
     }
 
     // 2. ABOUT: Interactive drag-to-rotate desk setup
-    if (deskRigRef.current) {
+    if (aboutGroupRef.current?.visible && deskRigRef.current) {
       const targetDeskY = deskRotationRef ? deskRotationRef.current : deskRotationY;
       deskRigRef.current.rotation.y = THREE.MathUtils.damp(
         deskRigRef.current.rotation.y,
         targetDeskY,
-        9,
+        10,
         dt
       );
     }
@@ -536,16 +575,16 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
         const bob = Math.sin(t * 2.0 + idx * 1.8) * 0.07;
         const targetScale = relSlot === 0 ? 1.18 : 0.72;
 
-        g.position.x = THREE.MathUtils.damp(g.position.x, tx, 8, dt);
-        g.position.y = THREE.MathUtils.damp(g.position.y, ty + bob, 8, dt);
-        g.position.z = THREE.MathUtils.damp(g.position.z, tz, 8, dt);
+        g.position.x = THREE.MathUtils.damp(g.position.x, tx, 9, dt);
+        g.position.y = THREE.MathUtils.damp(g.position.y, ty + bob, 9, dt);
+        g.position.z = THREE.MathUtils.damp(g.position.z, tz, 9, dt);
         g.rotation.y = THREE.MathUtils.damp(
           g.rotation.y,
           relSlot === 0 ? Math.sin(t * 1.1) * 0.22 : 0.35 * (relSlot === 1 ? -1 : 1),
-          8,
+          9,
           dt
         );
-        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 8, dt);
+        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 9, dt);
         g.scale.setScalar(s);
       });
     }
@@ -573,32 +612,51 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
         const bob = Math.sin(t * 2.1 + idx * 1.2) * 0.06;
         const targetScale = rel === 0 ? 1.26 : 0.78;
 
-        g.position.x = THREE.MathUtils.damp(g.position.x, tx, 8, dt);
-        g.position.y = THREE.MathUtils.damp(g.position.y, ty + bob, 8, dt);
-        g.position.z = THREE.MathUtils.damp(g.position.z, tz, 8, dt);
+        g.position.x = THREE.MathUtils.damp(g.position.x, tx, 9, dt);
+        g.position.y = THREE.MathUtils.damp(g.position.y, ty + bob, 9, dt);
+        g.position.z = THREE.MathUtils.damp(g.position.z, tz, 9, dt);
         g.rotation.y = THREE.MathUtils.damp(
           g.rotation.y,
           rel === 0 ? Math.sin(t * 1.3) * 0.28 : 0.15,
-          8,
+          9,
           dt
         );
-        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 8, dt);
+        const s = THREE.MathUtils.damp(g.scale.x, targetScale, 9, dt);
         g.scale.setScalar(s);
       });
     }
 
-    // 5. PATH: Continuous purple track + diamond milestones + synced walkPhase
+    // 5. WORK: Subtle responsive lean toward newly selected project
+    if (workGroupRef.current?.visible && workAvatarRef.current) {
+      const targetZ = 0.25 + Math.sin(activeWorkIndex * 1.1) * 0.08;
+      const targetRotY = 0.22 + ((activeWorkIndex % 3) - 1) * 0.05;
+      workAvatarRef.current.position.z = THREE.MathUtils.damp(
+        workAvatarRef.current.position.z,
+        targetZ,
+        9,
+        dt
+      );
+      workAvatarRef.current.rotation.y = THREE.MathUtils.damp(
+        workAvatarRef.current.rotation.y,
+        targetRotY,
+        9,
+        dt
+      );
+    }
+
+    // 6. PATH: Continuous purple track + diamond milestones + synced walkPhase
     if (pathGroupRef.current?.visible) {
+      const livePathProgress = pathProgressRef ? pathProgressRef.current : pathProgress;
       const milestoneSpacing = 3.5;
       const maxIdx = Math.max(1, pathMarkers.length - 1);
       const effectiveIndex =
-        typeof pathProgress === "number" ? pathProgress * maxIdx : pathIndex;
+        typeof livePathProgress === "number" ? livePathProgress * maxIdx : pathIndex;
       const targetTrackOffset = -effectiveIndex * milestoneSpacing;
 
       currentTrackOffsetRef.current = THREE.MathUtils.damp(
         currentTrackOffsetRef.current,
         targetTrackOffset,
-        6,
+        8,
         dt
       );
       if (pathTrackRef.current) {
@@ -615,13 +673,13 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
     }
   });
 
-  // Track ties & nodes count for Path stage (kept compact within Path's 24m studio bay)
-  const trackMinX = -6;
-  const trackMaxX = Math.max(14, pathMarkers.length * 3.5 + 3);
+  // Track ties & nodes count for Path stage (kept compact inside Path's bay)
+  const trackMinX = -4.2;
+  const trackMaxX = Math.max(11.5, (pathMarkers.length - 1) * 3.5 + 1.4);
   const trackLength = trackMaxX - trackMinX;
   const cubeTiePositions = useMemo(() => {
     const arr: number[] = [];
-    for (let x = trackMinX + 0.5; x <= trackMaxX - 0.5; x += 1.166) {
+    for (let x = trackMinX + 0.5; x <= trackMaxX - 0.5; x += 1.25) {
       arr.push(x);
     }
     return arr;
@@ -632,7 +690,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   return (
     <group>
       {/* ==================== 1. HERO STAGE ==================== */}
-      <group ref={heroGroupRef} position={[STAGE_X.hero, 0, 0]}>
+      <group ref={heroGroupRef} position={HERO_STAGE_POS}>
         {HERO_KEYS.map((spec, idx) => (
           <group
             key={`${spec.letter}-${idx}`}
@@ -651,7 +709,11 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
             />
             {idx === 0 && (
               <group ref={heroAvatarSeatRef} position={[0, 0.62, -0.02]} scale={0.46}>
-                <KalvaAvatar pose={heroAvatarPose} lookOffset={lookOffset} />
+                <KalvaAvatar
+                  pose={heroAvatarPose}
+                  lookOffset={lookOffset}
+                  lookOffsetRef={lookOffsetRef}
+                />
               </group>
             )}
           </group>
@@ -659,8 +721,8 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 2. ABOUT STAGE (Interactive Desk) ==================== */}
-      <group ref={aboutGroupRef} position={[STAGE_X.about - 1.55, 0, 0]}>
-        <group ref={deskRigRef} rotation={[0, deskRotationY, 0]}>
+      <group ref={aboutGroupRef} position={ABOUT_STAGE_POS}>
+        <group ref={deskRigRef}>
           {/* Matte White/Cream Tabletop */}
           <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
             <boxGeometry args={[2.75, 0.07, 1.28]} />
@@ -882,11 +944,12 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 3. CRAFT STAGE ==================== */}
-      <group ref={craftGroupRef} position={[STAGE_X.craft, 0, 0]}>
+      <group ref={craftGroupRef} position={CRAFT_STAGE_POS}>
         <KalvaAvatar
           pose="craft-present"
-          position={[-0.25, 0, 0]}
+          position={PRESENT_AVATAR_POS}
           lookOffset={lookOffset}
+          lookOffsetRef={lookOffsetRef}
         />
 
         {/* Icon 0: Purple </> Code Window */}
@@ -989,11 +1052,12 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 4. AI & PROMPTING STAGE ==================== */}
-      <group ref={aiGroupRef} position={[STAGE_X.ai, 0, 0]}>
+      <group ref={aiGroupRef} position={AI_STAGE_POS}>
         <KalvaAvatar
           pose="ai-present"
-          position={[-0.25, 0, 0]}
+          position={PRESENT_AVATAR_POS}
           lookOffset={lookOffset}
+          lookOffsetRef={lookOffsetRef}
         />
 
         {/* Central Violet 4-point AI Sparkle + Gold Sparkle */}
@@ -1177,22 +1241,23 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 5. WORK STAGE (Left-positioned showcase) ==================== */}
-      <group ref={workGroupRef} position={[STAGE_X.work, 0, 0]}>
-        <KalvaAvatar
-          pose="work-showcase"
-          position={[-2.9, 0, 0.15 + Math.sin(activeWorkIndex * 1.1) * 0.08]}
-          rotation={[0, 0.18 + ((activeWorkIndex % 3) - 1) * 0.05, 0]}
-          lookOffset={lookOffset}
-        />
+      <group ref={workGroupRef} position={WORK_STAGE_POS}>
+        <group ref={workAvatarRef} position={WORK_AVATAR_INIT_POS}>
+          <KalvaAvatar
+            pose="work-showcase"
+            lookOffset={lookOffset}
+            lookOffsetRef={lookOffsetRef}
+          />
+        </group>
       </group>
 
       {/* ==================== 6. PATH STAGE (Track + Diamond Beacons + Walking Avatar) ==================== */}
-      <group ref={pathGroupRef} position={[STAGE_X.path, 0, 0]}>
+      <group ref={pathGroupRef} position={PATH_STAGE_POS}>
         {/* Kalva walking in right-facing profile along the purple track */}
         <KalvaAvatar
           pose="path-walk"
-          position={[-0.95, 0.03, 0.1]}
-          rotation={[0, Math.PI / 2, 0]}
+          position={PATH_AVATAR_POS}
+          rotation={PATH_AVATAR_ROT}
           walkPhaseRef={walkPhaseRef}
         />
 
@@ -1210,7 +1275,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
 
           {/* Small purple cube track ties */}
           {cubeTiePositions.map((cx, i) => (
-            <mesh key={i} position={[cx, 0.042, 0.1]} castShadow>
+            <mesh key={i} position={[cx, 0.042, 0.1]}>
               <boxGeometry args={[0.085, 0.085, 0.085]} />
               <meshStandardMaterial color="#6324f2" roughness={0.34} />
             </mesh>
@@ -1286,7 +1351,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 7. CONTACT STAGE ==================== */}
-      <group ref={contactGroupRef} position={[STAGE_X.contact + 2.05, -0.24, 0]}>
+      <group ref={contactGroupRef} position={CONTACT_STAGE_POS}>
         <group position={[0, 0.1, 0]} rotation={[0.14, -0.22, 0]}>
           {/* Tilted Neon-Lime Keycap */}
           <KeycapMesh variant="lime" label="" scale={1.95} />
@@ -1316,12 +1381,18 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
 
           {/* Kalva sitting on the neon-lime keycap waving warmly */}
           <group position={[0, 1.21, 0.02]} rotation={[-0.1, 0.14, 0]} scale={0.95}>
-            <KalvaAvatar pose="contact-wave" lookOffset={lookOffset} />
+            <KalvaAvatar
+              pose="contact-wave"
+              lookOffset={lookOffset}
+              lookOffsetRef={lookOffsetRef}
+            />
           </group>
         </group>
       </group>
     </group>
   );
-};
+});
+
+StudioStages.displayName = "StudioStages";
 
 export default StudioStages;

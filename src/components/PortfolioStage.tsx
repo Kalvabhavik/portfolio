@@ -38,8 +38,7 @@ const PATH_MARKER_COLORS = EXPERIENCES.map((e) => e.markerColor);
 export function PortfolioStage() {
   const [theme, handleThemeChange] = useStudioTheme();
   const [activeSection, setActiveSection] = useState<SectionId>("hero");
-  const [sectionProgress, setSectionProgress] = useState(0);
-  const [globalProgress, setGlobalProgress] = useState(0);
+  const [heroIsPartB, setHeroIsPartB] = useState(false);
 
   const [activeCraftIndex, setActiveCraftIndex] = useState(0);
   const [activePillarIndex, setActivePillarIndex] = useState(0);
@@ -63,10 +62,14 @@ export function PortfolioStage() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
+  const activeSectionRef = useRef<SectionId>("hero");
+  const heroIsPartBRef = useRef(false);
+  const heroScrollProgressRef = useRef(0);
+  const pathProgressRef = useRef<number | undefined>(undefined);
   const lastSyncedWorkScrollIdx = useRef(0);
   const lastSyncedPathScrollIdx = useRef(0);
 
-  // Scroll progress & active section observer (rAF throttled)
+  // Scroll progress & active section observer (rAF throttled, zero per-pixel re-renders)
   useEffect(() => {
     let rafId = 0;
 
@@ -74,13 +77,7 @@ export function PortfolioStage() {
       rafId = 0;
       const scrollY = window.scrollY;
       const vh = window.innerHeight || 1;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - vh
-      );
-      setGlobalProgress(Math.max(0, Math.min(1, scrollY / maxScroll)));
-
-      const focusLine = scrollY + vh * 0.35;
+      const focusLine = scrollY + vh * 0.45;
       let currentId: SectionId = "hero";
       let currentEl: HTMLElement | null = null;
 
@@ -93,13 +90,30 @@ export function PortfolioStage() {
         }
       }
 
-      setActiveSection(currentId);
+      if (currentId !== activeSectionRef.current) {
+        activeSectionRef.current = currentId;
+        setActiveSection(currentId);
+      }
 
       if (currentEl) {
         const travel = Math.max(1, currentEl.offsetHeight - vh);
         const raw = (scrollY - currentEl.offsetTop) / travel;
         const clamped = Math.max(0, Math.min(1, raw));
-        setSectionProgress(clamped);
+
+        if (currentId === "hero") {
+          heroScrollProgressRef.current = clamped;
+          const nextIsPartB = clamped >= 0.42;
+          if (nextIsPartB !== heroIsPartBRef.current) {
+            heroIsPartBRef.current = nextIsPartB;
+            setHeroIsPartB(nextIsPartB);
+          }
+        } else {
+          heroScrollProgressRef.current = 0;
+          if (heroIsPartBRef.current) {
+            heroIsPartBRef.current = false;
+            setHeroIsPartB(false);
+          }
+        }
 
         if (currentId === "work" && window.innerWidth >= 1024) {
           const maxIdx = Math.max(1, PROJECTS.length - 1);
@@ -115,11 +129,18 @@ export function PortfolioStage() {
 
         if (currentId === "path") {
           const maxIdx = Math.max(1, EXPERIENCES.length - 1);
-          const scrollIdx = Math.round(clamped * maxIdx);
+          const continuousIdx = clamped * maxIdx;
+          const scrollIdx = Math.round(continuousIdx);
           if (scrollIdx !== lastSyncedPathScrollIdx.current) {
             lastSyncedPathScrollIdx.current = scrollIdx;
             setActivePathIndex(scrollIdx);
           }
+          pathProgressRef.current =
+            Math.abs(continuousIdx - lastSyncedPathScrollIdx.current) <= 0.65
+              ? clamped
+              : undefined;
+        } else {
+          pathProgressRef.current = undefined;
         }
       }
     };
@@ -214,6 +235,7 @@ export function PortfolioStage() {
   const handleSelectPathIndex = useCallback((index: number) => {
     const clampedIdx = Math.max(0, Math.min(EXPERIENCES.length - 1, index));
     lastSyncedPathScrollIdx.current = clampedIdx;
+    pathProgressRef.current = undefined;
     setActivePathIndex(clampedIdx);
 
     // Smoothly align scroll within Path section when clicking milestone controls
@@ -251,46 +273,64 @@ export function PortfolioStage() {
       {/* 1. Background Watermarks Layer (sits behind transparent 3D Canvas) */}
       <div
         aria-hidden="true"
-        className="no-print pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden px-4 sm:px-10"
+        className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
-        {activeSection === "craft" && (
+        <div
+          className={`absolute inset-0 flex items-center justify-center px-4 sm:px-10 transition-opacity duration-300 ${
+            activeSection === "craft" ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:pr-[24rem] lg:text-[7.5rem]">
             Three crafts,
             <br />
             one workflow.
           </p>
-        )}
+        </div>
 
-        {activeSection === "ai" && (
+        <div
+          className={`absolute inset-0 flex items-center justify-center px-4 sm:px-10 transition-opacity duration-300 ${
+            activeSection === "ai" ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:pr-[24rem] lg:text-[7.5rem]">
             Fourth craft:
             <br />
             AI systems.
           </p>
-        )}
+        </div>
 
-        {activeSection === "work" && (
+        <div
+          className={`absolute inset-0 flex items-center justify-center px-4 sm:px-10 transition-opacity duration-300 ${
+            activeSection === "work" ? "opacity-100" : "opacity-0"
+          }`}
+        >
           <div className="mx-auto flex w-full max-w-[1440px] items-center">
             <span className="work-index-outline text-[12rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[18rem] lg:text-[22rem]">
               {activeWorkProject.indexLabel}
             </span>
           </div>
-        )}
+        </div>
 
-        {activeSection === "contact" && (
-          <div className="mx-auto hidden h-full w-full max-w-[1440px] items-start justify-end pt-24 xl:pt-28 lg:flex">
+        <div
+          className={`absolute inset-0 hidden items-start justify-center px-4 pt-24 sm:px-10 xl:pt-28 lg:flex transition-opacity duration-300 ${
+            activeSection === "contact" ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div className="mx-auto flex w-full max-w-[1440px] justify-end">
             <p className="mr-8 select-none text-[7.5rem] xl:text-[8.5rem] font-extrabold tracking-[-0.04em] leading-none text-violet">
               Say hi.
             </p>
           </div>
-        )}
+        </div>
       </div>
 
       {/* 2. Fixed Interactive 3D Studio Stage */}
       <div className="no-print fixed inset-0 z-[1]">
         <PortfolioCanvas
           activeSection={activeSection}
-          sectionProgress={sectionProgress}
+          heroScrollProgressRef={heroScrollProgressRef}
+          heroIsPartB={heroIsPartB}
+          pathProgressRef={pathProgressRef}
           theme={theme}
           activeCraftIndex={activeCraftIndex}
           activePillarIndex={activePillarIndex}
@@ -319,7 +359,8 @@ export function PortfolioStage() {
       {/* 4. Scrollable 7-Chapter Stage (pointer-events-none lets 3D clicks/drags pass through) */}
       <main className="no-print relative z-10 pointer-events-none">
         <HeroSection
-          sectionProgress={activeSection === "hero" ? sectionProgress : 0}
+          isActive={activeSection === "hero"}
+          isPartB={heroIsPartB}
           lastClickedKey={lastClickedKey}
           onExploreWork={() => navigateToSection("work")}
           onOpenResume={() => setResumeOpen(true)}
@@ -327,22 +368,26 @@ export function PortfolioStage() {
         />
 
         <AboutSection
+          isActive={activeSection === "about"}
           onOpenResume={() => setResumeOpen(true)}
           onOpenCredentials={() => setCertificationsOpen(true)}
         />
 
         <CraftSection
+          isActive={activeSection === "craft"}
           activeCraftIndex={activeCraftIndex}
           onSelectCraft={setActiveCraftIndex}
           onOpenSkillMatrix={() => setSkillsOpen(true)}
         />
 
         <AiSection
+          isActive={activeSection === "ai"}
           activePillarIndex={activePillarIndex}
           onSelectPillar={setActivePillarIndex}
         />
 
         <WorkSection
+          isActive={activeSection === "work"}
           activeWorkIndex={activeWorkIndex}
           onSelectWork={handleSelectWorkIndex}
           onOpenCaseStudy={(project) => setCaseStudyProject(project)}
@@ -350,18 +395,21 @@ export function PortfolioStage() {
         />
 
         <PathSection
+          isActive={activeSection === "path"}
           activePathIndex={activePathIndex}
           onSelectPathIndex={handleSelectPathIndex}
           onSelectCertification={(cert) => setSelectedCertification(cert)}
         />
 
-        <ContactSection onOpenContact={() => setContactOpen(true)} />
+        <ContactSection
+          isActive={activeSection === "contact"}
+          onOpenContact={() => setContactOpen(true)}
+        />
       </main>
 
       {/* 5. Fixed Bottom Timeline Scrubber */}
       <BottomScrubber
         activeSection={activeSection}
-        globalProgress={globalProgress}
         theme={theme}
         onThemeChange={handleThemeChange}
         onNavigateSection={navigateToSection}

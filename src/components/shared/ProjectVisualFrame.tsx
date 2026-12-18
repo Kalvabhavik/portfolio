@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Layers, Smartphone, Terminal } from "lucide-react";
+import { withBasePath } from "@/lib/site";
 import type { Project } from "@/types/portfolio";
 
 interface ProjectVisualFrameProps {
@@ -34,7 +35,7 @@ export function ProjectVisualFrame({
         {activeShot ? (
           <>
             <Image
-              src={activeShot.src}
+              src={withBasePath(activeShot.src)}
               alt={activeShot.alt}
               fill
               sizes="(max-width: 768px) 92vw, 520px"

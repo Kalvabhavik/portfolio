@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { SECTIONS } from "@/data/portfolio";
 import type { SectionId, ThemeMode } from "@/types/portfolio";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 
 interface BottomScrubberProps {
   activeSection: SectionId;
-  globalProgress: number; // 0..1 across entire page
+  globalProgress?: number; // initial / fallback 0..1
   theme: ThemeMode;
   onThemeChange: (theme: ThemeMode) => void;
   onNavigateSection: (sectionId: SectionId) => void;
@@ -42,21 +42,68 @@ function formatTimecode(progress: number): string {
   return `${mm}:${ss}:${ff}`;
 }
 
-export function BottomScrubber({
+export const BottomScrubber = memo(function BottomScrubber({
   activeSection,
-  globalProgress,
+  globalProgress = 0,
   theme,
   onThemeChange,
   onNavigateSection,
   onScrubProgress,
 }: BottomScrubberProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const timecodeRef = useRef<HTMLSpanElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const playheadRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
 
   const activeMeta =
     SECTIONS.find((s) => s.id === activeSection) ?? SECTIONS[0];
   const clampedProgress = Math.max(0, Math.min(1, globalProgress));
   const playheadPct = (0.02 + clampedProgress * 0.94) * 100;
+
+  // Update timecode & scrubber bar directly in DOM on rAF scroll (zero React re-renders)
+  useEffect(() => {
+    let rafId = 0;
+
+    const syncScrubber = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 1;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const pct = (0.02 + progress * 0.94) * 100;
+
+      if (timecodeRef.current) {
+        timecodeRef.current.textContent = formatTimecode(progress);
+      }
+      if (fillRef.current) {
+        fillRef.current.style.width = `${pct}%`;
+      }
+      if (playheadRef.current) {
+        playheadRef.current.style.left = `${pct}%`;
+      }
+      if (trackRef.current) {
+        trackRef.current.setAttribute(
+          "aria-valuenow",
+          String(Math.round(progress * 100))
+        );
+      }
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncScrubber);
+      }
+    };
+
+    syncScrubber();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, []);
 
   const handleTrackPointer = (clientX: number) => {
     if (!trackRef.current || !onScrubProgress) return;
@@ -72,7 +119,10 @@ export function BottomScrubber({
       <div className="pointer-events-auto mx-auto flex max-w-[1440px] items-center justify-between gap-3 rounded-2xl border border-border/70 bg-surface-pill/80 px-3 py-2 shadow-[var(--shadow-pill)] backdrop-blur-md sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none sm:backdrop-blur-none">
         {/* Left: Timecode + Active Chapter Label */}
         <div className="flex shrink-0 flex-col leading-none">
-          <span className="font-mono text-[11px] sm:text-xs font-medium tracking-[0.06em] text-ink-strong tabular-nums">
+          <span
+            ref={timecodeRef}
+            className="font-mono text-[11px] sm:text-xs font-medium tracking-[0.06em] text-ink-strong tabular-nums"
+          >
             {formatTimecode(clampedProgress)}
           </span>
           <span className="mt-0.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -118,15 +168,17 @@ export function BottomScrubber({
 
             {/* Filled progress segment */}
             <div
+              ref={fillRef}
               aria-hidden="true"
-              className="absolute bottom-[9.5px] left-0 h-[2px] bg-violet/80 transition-[width] duration-75"
+              className="absolute bottom-[9.5px] left-0 h-[2px] bg-violet/80"
               style={{ width: `${playheadPct}%` }}
             />
 
             {/* Electric-violet playhead line */}
             <div
+              ref={playheadRef}
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 h-4 w-[2px] -translate-x-1/2 rounded-full bg-violet shadow-[0_0_8px_var(--violet)] transition-[left] duration-75"
+              className="pointer-events-none absolute bottom-1 h-4 w-[2px] -translate-x-1/2 rounded-full bg-violet shadow-[0_0_8px_var(--violet)]"
               style={{ left: `${playheadPct}%` }}
             >
               <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rotate-45 bg-violet" />
@@ -190,4 +242,4 @@ export function BottomScrubber({
       </div>
     </footer>
   );
-}
+});

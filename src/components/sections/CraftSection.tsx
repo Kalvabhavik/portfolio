@@ -5,6 +5,7 @@ import { CRAFTS } from "@/data/portfolio";
 import type { CraftItem } from "@/types/portfolio";
 
 interface CraftSectionProps {
+  isActive?: boolean;
   activeCraftIndex: number;
   onSelectCraft: (index: number) => void;
   onOpenSkillMatrix: () => void;
@@ -28,6 +29,7 @@ function renderCraftIcon(iconKey: CraftItem["iconKey"]) {
 }
 
 export function CraftSection({
+  isActive = true,
   activeCraftIndex,
   onSelectCraft,
   onOpenSkillMatrix,
@@ -36,9 +38,13 @@ export function CraftSection({
     <section
       id="craft"
       aria-label="Core craft"
-      className="relative w-full pointer-events-none lg:min-h-[115vh]"
+      className="relative w-full pointer-events-none lg:min-h-[125vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between">
           {/* Top-left section kicker */}
           <div>
@@ -47,7 +53,7 @@ export function CraftSection({
 
           {/* Right-side warm-cream accordion card */}
           <div className="my-auto flex w-full justify-end">
-            <div className="pointer-events-auto w-full max-w-md space-y-3">
+            <div className={`w-full max-w-md space-y-3 ${isActive ? "pointer-events-auto" : "pointer-events-auto lg:pointer-events-none"}`}>
               <div className="studio-card overflow-hidden rounded-2xl divide-y divide-border">
                 {CRAFTS.map((craft, idx) => {
                   const isActive = idx === activeCraftIndex;

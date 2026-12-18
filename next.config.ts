@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
+const repoBasePath = "/portfolio";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  basePath: repoBasePath,
+  assetPrefix: repoBasePath,
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

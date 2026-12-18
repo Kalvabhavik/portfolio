@@ -4,11 +4,13 @@ import { Award, FileText, MoveHorizontal } from "lucide-react";
 import { PROFILE_CONFIG } from "@/data/portfolio";
 
 interface AboutSectionProps {
+  isActive?: boolean;
   onOpenResume: () => void;
   onOpenCredentials: () => void;
 }
 
 export function AboutSection({
+  isActive = true,
   onOpenResume,
   onOpenCredentials,
 }: AboutSectionProps) {
@@ -16,9 +18,13 @@ export function AboutSection({
     <section
       id="about"
       aria-label="About and expertise"
-      className="relative w-full pointer-events-none lg:min-h-[115vh]"
+      className="relative w-full pointer-events-none lg:min-h-[125vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full items-center px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full items-center px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-8 lg:flex-row lg:items-center">
           {/* Left side: Open over 3D Desk with bottom-left drag hint */}
           <div className="flex min-h-[260px] flex-col justify-end lg:min-h-[66vh] lg:w-[50%]">
@@ -29,7 +35,7 @@ export function AboutSection({
           </div>
 
           {/* Right side: Editorial About Column */}
-          <div className="pointer-events-auto lg:w-[46%] xl:w-[44%]">
+          <div className={isActive ? "pointer-events-auto lg:w-[46%] xl:w-[44%]" : "pointer-events-auto lg:pointer-events-none lg:w-[46%] xl:w-[44%]"}>
             <div className="rounded-3xl border border-border/70 bg-card-elevated/85 p-6 shadow-[var(--shadow-card)] backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none space-y-6">
               <div className="space-y-3">
                 <p className="section-kicker">( ABOUT )</p>

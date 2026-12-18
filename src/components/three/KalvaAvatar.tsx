@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { memo, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 
@@ -22,7 +22,11 @@ export interface KalvaAvatarProps {
   walkPhase?: number;
   walkPhaseRef?: React.MutableRefObject<number>;
   lookOffset?: [number, number];
+  lookOffsetRef?: React.MutableRefObject<[number, number]>;
 }
+
+const DEFAULT_VEC3: [number, number, number] = [0, 0, 0];
+const DEFAULT_LOOK: [number, number] = [0, 0];
 
 interface JointTarget {
   pelvisY: number;
@@ -680,14 +684,15 @@ function StylizedHand({ isLeft }: { isLeft: boolean }) {
   );
 }
 
-export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
+export const KalvaAvatar: React.FC<KalvaAvatarProps> = memo(({
   pose,
-  position = [0, 0, 0],
-  rotation = [0, 0, 0],
+  position = DEFAULT_VEC3,
+  rotation = DEFAULT_VEC3,
   scale = 1,
   walkPhase = 0,
   walkPhaseRef,
-  lookOffset = [0, 0],
+  lookOffset = DEFAULT_LOOK,
+  lookOffsetRef,
 }) => {
   const pelvisRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
@@ -714,11 +719,12 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
   const laptopScreenTex = useMemo(() => getLaptopScreenTexture(), []);
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.1);
     const t = state.clock.getElapsedTime();
     const activeWalkPhase = walkPhaseRef ? walkPhaseRef.current : walkPhase;
-    const target = computePoseTargets(pose, t, activeWalkPhase, lookOffset);
-    const k = 9;
+    const activeLook = lookOffsetRef ? lookOffsetRef.current : lookOffset;
+    const target = computePoseTargets(pose, t, activeWalkPhase, activeLook);
+    const k = 10;
 
     if (pelvisRef.current) {
       pelvisRef.current.position.y = THREE.MathUtils.damp(
@@ -1244,9 +1250,8 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
                     key={i}
                     position={[nx, -0.205, -0.14]}
                     rotation={[0.32, 0, nx * -0.7]}
-                    castShadow
                   >
-                    <coneGeometry args={[0.042, 0.11, 10]} />
+                    <coneGeometry args={[0.042, 0.11, 8]} />
                     <meshStandardMaterial color={COLORS.hair} roughness={0.86} />
                   </mesh>
                 ))}
@@ -1409,6 +1414,8 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
       </group>
     </group>
   );
-};
+});
+
+KalvaAvatar.displayName = "KalvaAvatar";
 
 export default KalvaAvatar;

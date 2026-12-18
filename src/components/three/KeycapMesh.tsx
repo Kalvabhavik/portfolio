@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { memo, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, ThreeEvent } from "@react-three/fiber";
+
+const DEFAULT_VEC3: [number, number, number] = [0, 0, 0];
 
 export type KeycapVariant = "violet" | "lime" | "dark" | "cream";
 
@@ -283,11 +285,11 @@ function buildKeycapGeometries(): {
   return { body: bodyGeo, collar: collarGeo, top: topGeo };
 }
 
-export const KeycapMesh: React.FC<KeycapMeshProps> = ({
+export const KeycapMesh: React.FC<KeycapMeshProps> = memo(({
   label = "",
   variant = "cream",
-  position = [0, 0, 0],
-  rotation = [0, 0, 0],
+  position = DEFAULT_VEC3,
+  rotation = DEFAULT_VEC3,
   scale = 1,
   castShadow = true,
   receiveShadow = true,
@@ -305,7 +307,7 @@ export const KeycapMesh: React.FC<KeycapMeshProps> = ({
 
   useFrame((_, delta) => {
     if (!innerRef.current) return;
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.1);
     const targetY =
       pressed || clickPulseRef.current > 0.05 ? -0.08 : hovered && interactive ? 0.03 : 0;
     innerRef.current.position.y = THREE.MathUtils.damp(innerRef.current.position.y, targetY, 14, dt);
@@ -377,6 +379,8 @@ export const KeycapMesh: React.FC<KeycapMeshProps> = ({
       </group>
     </group>
   );
-};
+});
+
+KeycapMesh.displayName = "KeycapMesh";
 
 export default KeycapMesh;

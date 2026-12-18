@@ -4,7 +4,9 @@ import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { PROFILE_CONFIG } from "@/data/portfolio";
 
 interface HeroSectionProps {
-  sectionProgress: number; // 0..1 within Hero
+  isActive?: boolean;
+  isPartB?: boolean;
+  sectionProgress?: number; // legacy fallback 0..1 within Hero
   lastClickedKey: string | null;
   onExploreWork: () => void;
   onOpenResume: () => void;
@@ -12,21 +14,28 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({
-  sectionProgress,
+  isActive = true,
+  isPartB: isPartBProp,
+  sectionProgress = 0,
   lastClickedKey,
   onExploreWork,
   onOpenResume,
   onOpenContact,
 }: HeroSectionProps) {
-  const isPartB = sectionProgress >= 0.42;
+  const isPartB =
+    typeof isPartBProp === "boolean" ? isPartBProp : sectionProgress >= 0.42;
 
   return (
     <section
       id="hero"
       aria-label="Hero introduction"
-      className="relative h-[180vh] w-full pointer-events-none"
+      className="relative h-[175vh] w-full pointer-events-none"
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col justify-between px-4 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-24">
+      <div
+        className={`sticky top-0 flex h-screen w-full flex-col justify-between px-4 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col justify-between">
           {/* Part A: Floating Callout + ICPC Badge (top/mid right) */}
           <div
@@ -104,7 +113,7 @@ export function HeroSection({
               {/* Bottom-right bio + CTAs */}
               <div
                 className={`max-w-md space-y-4 rounded-2xl border border-border/60 bg-card-elevated/75 p-4 backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none ${
-                  isPartB ? "pointer-events-none" : "pointer-events-auto"
+                  isPartB || !isActive ? "pointer-events-none" : "pointer-events-auto"
                 }`}
               >
                 <p className="text-sm sm:text-[15px] leading-relaxed text-muted">

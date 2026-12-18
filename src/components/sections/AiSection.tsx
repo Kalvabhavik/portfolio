@@ -12,6 +12,7 @@ import { PROMPT_PILLARS } from "@/data/portfolio";
 import type { PromptPillar } from "@/types/portfolio";
 
 interface AiSectionProps {
+  isActive?: boolean;
   activePillarIndex: number;
   onSelectPillar: (index: number) => void;
 }
@@ -43,6 +44,7 @@ function renderPillarIcon(iconKey: PromptPillar["iconKey"]) {
 }
 
 export function AiSection({
+  isActive = true,
   activePillarIndex,
   onSelectPillar,
 }: AiSectionProps) {
@@ -50,9 +52,13 @@ export function AiSection({
     <section
       id="ai"
       aria-label="AI and systems architecture"
-      className="relative w-full pointer-events-none lg:min-h-[115vh]"
+      className="relative w-full pointer-events-none lg:min-h-[125vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between">
           {/* Top-left section kicker */}
           <div>
@@ -61,7 +67,7 @@ export function AiSection({
 
           {/* Right-side interactive 6-pillar card */}
           <div className="my-auto flex w-full justify-end">
-            <div className="pointer-events-auto w-full max-w-md">
+            <div className={`w-full max-w-md ${isActive ? "pointer-events-auto" : "pointer-events-auto lg:pointer-events-none"}`}>
               <div className="studio-card overflow-hidden rounded-2xl divide-y divide-border">
                 {PROMPT_PILLARS.map((pillar, idx) => {
                   const isActive = idx === activePillarIndex;

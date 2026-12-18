@@ -6,6 +6,8 @@ import { PROFILE_CONFIG, PROJECTS } from "@/data/portfolio";
 import { CaseStudyContent } from "@/components/shared/CaseStudyContent";
 import { ProjectDetailTopBar } from "@/components/projects/ProjectDetailTopBar";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PROJECTS.map((project) => ({
     slug: project.slug,

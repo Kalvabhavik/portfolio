@@ -19,6 +19,7 @@ import type { Certification, ExperienceMarkerColor } from "@/types/portfolio";
 type PathTab = "timeline" | "icpc" | "certifications";
 
 interface PathSectionProps {
+  isActive?: boolean;
   activePathIndex: number;
   onSelectPathIndex: (index: number) => void;
   onSelectCertification: (cert: Certification) => void;
@@ -32,10 +33,14 @@ const MARKER_BADGE: Record<ExperienceMarkerColor, string> = {
 };
 
 export function PathSection({
+  isActive = true,
   activePathIndex,
   onSelectPathIndex,
   onSelectCertification,
 }: PathSectionProps) {
+  const interactiveClass = isActive
+    ? "pointer-events-auto"
+    : "pointer-events-auto lg:pointer-events-none";
   const [activeTab, setActiveTab] = useState<PathTab>("timeline");
   const safeIndex =
     ((activePathIndex % EXPERIENCES.length) + EXPERIENCES.length) %
@@ -58,7 +63,11 @@ export function PathSection({
       aria-label="The Path and Credentials"
       className="relative w-full pointer-events-none lg:min-h-[220vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-4">
           {/* Top-left header + Segmented Switcher */}
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -72,7 +81,7 @@ export function PathSection({
             <div
               role="tablist"
               aria-label="Path view switcher"
-              className="pointer-events-auto studio-pill inline-flex flex-wrap items-center gap-1 rounded-full p-1"
+              className={`${interactiveClass} studio-pill inline-flex flex-wrap items-center gap-1 rounded-full p-1`}
             >
               {(
                 [
@@ -107,7 +116,7 @@ export function PathSection({
             <div className="my-auto flex w-full flex-col items-end justify-center">
               <div
                 key={activeExp.id}
-                className="pointer-events-auto studio-card w-full max-w-md rounded-2xl p-5 sm:p-6 space-y-4 animate-panel-fade"
+                className={`${interactiveClass} studio-card w-full max-w-md rounded-2xl p-5 sm:p-6 space-y-4 animate-panel-fade`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-mono text-[11px] text-muted">
@@ -219,7 +228,7 @@ export function PathSection({
 
           {/* Mode 2: ICPC & Achievements */}
           {activeTab === "icpc" && (
-            <div className="pointer-events-auto my-auto grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className={`${interactiveClass} my-auto grid grid-cols-1 gap-4 lg:grid-cols-12`}>
               {/* Featured ICPC Regionalist 2026 Showcase Card */}
               {ACHIEVEMENTS.slice(0, 1).map((icpc) => (
                 <div
@@ -295,7 +304,7 @@ export function PathSection({
 
           {/* Mode 3: 10 Certifications Gallery */}
           {activeTab === "certifications" && (
-            <div className="pointer-events-auto my-auto">
+            <div className={`${interactiveClass} my-auto`}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {CERTIFICATIONS.map((cert) => (
                   <button

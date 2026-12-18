@@ -12,6 +12,7 @@ import type { Project } from "@/types/portfolio";
 import { ProjectVisualFrame } from "@/components/shared/ProjectVisualFrame";
 
 interface WorkSectionProps {
+  isActive?: boolean;
   activeWorkIndex: number;
   onSelectWork: (index: number) => void;
   onOpenCaseStudy: (project: Project) => void;
@@ -19,11 +20,15 @@ interface WorkSectionProps {
 }
 
 export function WorkSection({
+  isActive = true,
   activeWorkIndex,
   onSelectWork,
   onOpenCaseStudy,
   onOpenAllProjects,
 }: WorkSectionProps) {
+  const interactiveClass = isActive
+    ? "pointer-events-auto"
+    : "pointer-events-auto lg:pointer-events-none";
   const safeIndex =
     ((activeWorkIndex % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
   const project = PROJECTS[safeIndex];
@@ -40,9 +45,13 @@ export function WorkSection({
     <section
       id="work"
       aria-label="Selected work"
-      className="relative w-full pointer-events-none lg:min-h-[600vh]"
+      className="relative w-full pointer-events-none lg:min-h-[560vh]"
     >
-      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
+      <div
+        className={`lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen lg:transition-opacity lg:duration-300 ${
+          isActive ? "lg:opacity-100" : "lg:opacity-0"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-4">
           {/* Top header row */}
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -53,7 +62,7 @@ export function WorkSection({
               </h2>
             </div>
 
-            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+            <div className={`${interactiveClass} flex flex-wrap items-center gap-2`}>
               <button
                 type="button"
                 onClick={() => onOpenAllProjects("All")}
@@ -80,7 +89,7 @@ export function WorkSection({
             <div className="hidden lg:block lg:col-span-3" aria-hidden="true" />
 
             {/* Center: Warm-cream rounded-bevel showcase frame */}
-            <div key={`frame-${project.id}`} className="pointer-events-auto lg:col-span-5 animate-work-slide">
+            <div key={`frame-${project.id}`} className={`${interactiveClass} lg:col-span-5 animate-work-slide`}>
               <ProjectVisualFrame
                 project={project}
                 onOpenCaseStudy={() => onOpenCaseStudy(project)}
@@ -88,7 +97,7 @@ export function WorkSection({
             </div>
 
             {/* Right: Counter, tags, title, summary, Case Study CTA, diamond pagination */}
-            <div key={`meta-${project.id}`} className="pointer-events-auto lg:col-span-4 space-y-4 rounded-2xl border border-border/70 bg-card-elevated/80 p-5 backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none animate-work-slide">
+            <div key={`meta-${project.id}`} className={`${interactiveClass} lg:col-span-4 space-y-4 rounded-2xl border border-border/70 bg-card-elevated/80 p-5 backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none animate-work-slide`}>
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-2 font-mono">
                   <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-strong">

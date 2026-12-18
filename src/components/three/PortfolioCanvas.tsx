@@ -1,15 +1,19 @@
 "use client";
 
-import React, { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { Component, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { withBasePath } from "@/lib/site";
 import type { ExperienceMarkerColor, SectionId, ThemeMode } from "@/types/portfolio";
 import { STAGE_X, StudioStages } from "./StudioStages";
 
 export interface PortfolioCanvasProps {
   activeSection: SectionId;
-  sectionProgress: number; // 0..1 within active section (drives Hero keyboard snap & Path walk)
+  sectionProgress?: number; // optional continuous fallback (0..1 within active section)
+  heroScrollProgressRef?: React.MutableRefObject<number>;
+  heroIsPartB?: boolean;
+  pathProgressRef?: React.MutableRefObject<number | undefined>;
   theme: ThemeMode;
   activeCraftIndex: number; // 0..2
   activePillarIndex: number; // 0..5
@@ -20,6 +24,16 @@ export interface PortfolioCanvasProps {
   onHeroKeyClick?: (letter: string, index: number) => void;
   className?: string;
 }
+
+const CANVAS_DPR: [number, number] = [1, 1.5];
+const CANVAS_GL: THREE.WebGLRendererParameters & { preserveDrawingBuffer?: boolean } = {
+  antialias: true,
+  alpha: true,
+  preserveDrawingBuffer: true,
+  powerPreference: "high-performance",
+};
+const CANVAS_SHADOWS = { type: THREE.PCFShadowMap };
+const CANVAS_CAMERA = { position: [0, 2.08, 7.45] as [number, number, number], fov: 38, near: 0.1, far: 100 };
 
 const DEFAULT_PATH_MARKERS: ExperienceMarkerColor[] = [
   "violet",
@@ -40,10 +54,10 @@ function getCameraPreset(section: SectionId, heroProgress: number): CameraPreset
       return {
         pos: [
           0,
-          2.08 + heroProgress * 0.9,
-          7.45 + heroProgress * 0.95,
+          2.08 + heroProgress * 0.92,
+          7.45 + heroProgress * 0.9,
         ],
-        lookAt: [0, 0.86 - heroProgress * 0.14, 0],
+        lookAt: [0, 0.86 - heroProgress * 0.34, 0],
       };
     case "about":
       return {
@@ -142,14 +156,16 @@ interface StudioRigProps {
   activeSection: SectionId;
   theme: ThemeMode;
   heroScrollProgress: number;
-  lookOffset: [number, number];
+  heroScrollProgressRef?: React.MutableRefObject<number>;
+  lookOffsetRef: React.MutableRefObject<[number, number]>;
 }
 
 const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
   activeSection,
   theme,
   heroScrollProgress,
-  lookOffset,
+  heroScrollProgressRef,
+  lookOffsetRef,
 }) => {
   const lookTargetRef = useRef(new THREE.Vector3(STAGE_X[activeSection], 0.86, 0));
 
@@ -161,45 +177,53 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
   const shadowMatRef = useRef<THREE.ShadowMaterial>(null);
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.1);
     const cam = state.camera;
 
-    // Smooth continuous camera glide directly toward STAGE_X[activeSection] (no double-lag)
+    const liveHeroProgress =
+      activeSection === "hero"
+        ? heroScrollProgressRef
+          ? heroScrollProgressRef.current
+          : heroScrollProgress
+        : 0;
+    const lookOffset = lookOffsetRef.current;
+
+    // Responsive continuous camera glide directly toward STAGE_X[activeSection]
     const stageX = STAGE_X[activeSection];
-    const preset = getCameraPreset(activeSection, heroScrollProgress);
+    const preset = getCameraPreset(activeSection, liveHeroProgress);
     const parallaxX = activeSection === "about" ? 0 : lookOffset[0] * 0.18;
     const parallaxY = activeSection === "about" ? 0 : -lookOffset[1] * 0.1;
 
     cam.position.x = THREE.MathUtils.damp(
       cam.position.x,
       stageX + preset.pos[0] + parallaxX,
-      8.0,
+      13.5,
       dt
     );
     cam.position.y = THREE.MathUtils.damp(
       cam.position.y,
       preset.pos[1] + parallaxY,
-      7.5,
+      11.5,
       dt
     );
-    cam.position.z = THREE.MathUtils.damp(cam.position.z, preset.pos[2], 7.5, dt);
+    cam.position.z = THREE.MathUtils.damp(cam.position.z, preset.pos[2], 11.5, dt);
 
     lookTargetRef.current.x = THREE.MathUtils.damp(
       lookTargetRef.current.x,
       stageX + preset.lookAt[0],
-      8.5,
+      13.5,
       dt
     );
     lookTargetRef.current.y = THREE.MathUtils.damp(
       lookTargetRef.current.y,
       preset.lookAt[1],
-      8.0,
+      11.5,
       dt
     );
     lookTargetRef.current.z = THREE.MathUtils.damp(
       lookTargetRef.current.z,
       preset.lookAt[2],
-      8.0,
+      11.5,
       dt
     );
     cam.lookAt(lookTargetRef.current);
@@ -286,15 +310,15 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
         position={[5.5, 8.5, 6.2]}
         intensity={1.85}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-8}
-        shadow-camera-right={8}
-        shadow-camera-top={8}
-        shadow-camera-bottom={-8}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
+        shadow-camera-top={6}
+        shadow-camera-bottom={-4}
         shadow-camera-near={1}
-        shadow-camera-far={28}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        shadow-camera-far={26}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.025}
       />
       <directionalLight
         ref={fillLightRef}
@@ -310,8 +334,8 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
       />
 
       {/* Transparent studio shadow catcher spanning all studio stages */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[72, -0.002, 0]} receiveShadow>
-        <planeGeometry args={[240, 64]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[43, -0.002, 0]} receiveShadow>
+        <planeGeometry args={[144, 56]} />
         <shadowMaterial ref={shadowMatRef} transparent opacity={0.14} color="#1e1b2e" />
       </mesh>
     </>
@@ -361,9 +385,12 @@ function getWebGLServerSnapshot(): boolean {
   return true;
 }
 
-export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
+export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = memo(({
   activeSection,
-  sectionProgress,
+  sectionProgress = 0,
+  heroScrollProgressRef,
+  heroIsPartB,
+  pathProgressRef,
   theme,
   activeCraftIndex,
   activePillarIndex,
@@ -379,9 +406,9 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
     getWebGLSnapshot,
     getWebGLServerSnapshot
   );
-  const [lookOffset, setLookOffset] = useState<[number, number]>([0, 0]);
   const [isDraggingDesk, setIsDraggingDesk] = useState(false);
 
+  const lookOffsetRef = useRef<[number, number]>([0, 0]);
   const deskRotationRef = useRef(0.58);
   const dragStartRef = useRef<{ x: number; startRot: number } | null>(null);
 
@@ -407,12 +434,12 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
   }, [activeSection, activePathIndex, clampedProgress, pathMarkers.length]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      setLookOffset([nx * 0.25, ny * 0.18]);
-    }
+    const w = typeof window !== "undefined" ? window.innerWidth || 1 : 1;
+    const h = typeof window !== "undefined" ? window.innerHeight || 1 : 1;
+    const nx = (e.clientX / w) * 2 - 1;
+    const ny = (e.clientY / h) * 2 - 1;
+    lookOffsetRef.current[0] = nx * 0.25;
+    lookOffsetRef.current[1] = ny * 0.18;
 
     if (activeSection === "about" && dragStartRef.current) {
       const dx = e.clientX - dragStartRef.current.x;
@@ -443,7 +470,7 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
     >
       <div className="relative flex flex-col items-center gap-3 rounded-3xl border border-[var(--border)] bg-[var(--card-elevated)] p-6 shadow-[var(--shadow-card)] backdrop-blur-md">
         <Image
-          src="/images/avatar/avatar-three-quarter.jpg"
+          src={withBasePath("/images/avatar/avatar-three-quarter.jpg")}
           alt="Kalva Bhavik 3D Avatar"
           width={224}
           height={224}
@@ -482,29 +509,33 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
         }}
       >
         <Canvas
-          shadows
-          dpr={[1, 1.75]}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [0, 2.08, 7.45], fov: 38, near: 0.1, far: 100 }}
+          shadows={CANVAS_SHADOWS}
+          dpr={CANVAS_DPR}
+          gl={CANVAS_GL}
+          camera={CANVAS_CAMERA}
         >
           <StudioLightingAndCamera
             activeSection={activeSection}
             theme={theme}
             heroScrollProgress={heroScrollProgress}
-            lookOffset={lookOffset}
+            heroScrollProgressRef={heroScrollProgressRef}
+            lookOffsetRef={lookOffsetRef}
           />
           <StudioStages
             activeSection={activeSection}
             theme={theme}
             heroScrollProgress={heroScrollProgress}
+            heroScrollProgressRef={heroScrollProgressRef}
+            heroIsPartB={heroIsPartB}
             activeCraftIndex={activeCraftIndex}
             activePillarIndex={activePillarIndex}
             activeWorkIndex={activeWorkIndex}
             pathIndex={activePathIndex}
             pathProgress={pathProgress}
+            pathProgressRef={pathProgressRef}
             pathMarkers={pathMarkers}
             deskRotationRef={deskRotationRef}
-            lookOffset={lookOffset}
+            lookOffsetRef={lookOffsetRef}
             onSelectPathIndex={onSelectPathIndex}
             onHeroKeyClick={onHeroKeyClick}
           />
@@ -512,6 +543,8 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = ({
       </div>
     </CanvasErrorBoundary>
   );
-};
+});
+
+PortfolioCanvas.displayName = "PortfolioCanvas";
 
 export default PortfolioCanvas;
