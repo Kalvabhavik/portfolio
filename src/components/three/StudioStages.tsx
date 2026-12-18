@@ -448,8 +448,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   const monitorTexture = useMemo(() => getMonitorScreenTexture(), []);
   const chairLogoTexture = useMemo(() => getChairLogoTexture(), []);
 
-  // Smooth centered studio transition: incoming stage rises smoothly (0.90 -> 1.0)
-  // while outgoing stage sinks swiftly out of view (> 0.86) with zero miniature ghosting.
+  // Smooth incoming stage rise (0.90 -> 1.0) + immediate outgoing hide to prevent double-avatar overlap
   const updateStageTransition = (
     ref: React.RefObject<THREE.Group | null>,
     isActive: boolean,
@@ -458,17 +457,16 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   ) => {
     const g = ref.current;
     if (!g) return;
-    if (isActive) {
-      g.visible = true;
-      const next = THREE.MathUtils.damp(g.scale.x, 1, 14, dt);
-      g.scale.setScalar(next);
-      g.position.y = baseY - (1 - next) * 1.2;
-    } else {
-      const next = THREE.MathUtils.damp(g.scale.x, 0.82, 22, dt);
-      g.scale.setScalar(next);
-      g.position.y = baseY - (1 - next) * 1.2;
-      g.visible = next > 0.86;
+    if (!isActive) {
+      g.visible = false;
+      g.scale.setScalar(0.9);
+      g.position.y = baseY - 0.12;
+      return;
     }
+    g.visible = true;
+    const next = THREE.MathUtils.damp(g.scale.x, 1, 14, dt);
+    g.scale.setScalar(next);
+    g.position.y = baseY - (1 - next) * 1.2;
   };
 
   useFrame((state, delta) => {
