@@ -87,7 +87,7 @@ export function HeroSection({
           <div className="relative w-full">
             {/* Part A Bottom: Headline left, Bio & CTAs right */}
             <div
-              className={`flex flex-col gap-6 transition-all duration-500 lg:flex-row lg:items-end lg:justify-between ${
+              className={`flex flex-col gap-3 sm:gap-5 transition-all duration-500 lg:flex-row lg:items-end lg:justify-between lg:gap-6 ${
                 isPartB
                   ? "pointer-events-none translate-y-6 opacity-0"
                   : "translate-y-0 opacity-100"
@@ -95,19 +95,21 @@ export function HeroSection({
             >
               {/* Bottom-left bold display headline */}
               <div className="max-w-xl">
-                <div className="pointer-events-auto mb-3 inline-flex items-center gap-2 rounded-full border border-violet/30 bg-surface-pill px-3 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md md:hidden">
+                <div className="pointer-events-auto mb-2.5 inline-flex items-center gap-2 rounded-full border border-violet/30 bg-surface-pill px-3 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md md:hidden">
                   <Trophy className="h-3.5 w-3.5 text-violet" />
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-strong">
                     ICPC Regionalist 2026
                   </span>
                 </div>
-                <h1 className="text-4xl font-extrabold tracking-[-0.035em] text-ink-strong leading-[0.98] sm:text-6xl lg:text-[4.15rem]">
-                  I build
-                  <br />
-                  intelligent systems
-                  <br />
-                  &amp; software.
-                </h1>
+                <div className="w-fit rounded-2xl border border-border/50 bg-card-elevated/80 px-4 py-3 shadow-[var(--shadow-pill)] backdrop-blur-md lg:w-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+                  <h1 className="text-[2.05rem] font-extrabold tracking-[-0.035em] text-ink-strong leading-[0.98] sm:text-5xl lg:text-[4.15rem]">
+                    I build
+                    <br />
+                    intelligent systems
+                    <br />
+                    &amp; software.
+                  </h1>
+                </div>
               </div>
 
               {/* Bottom-right bio + CTAs */}

@@ -221,7 +221,7 @@ export function PortfolioStage() {
         className="no-print pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden px-4 sm:px-10"
       >
         {activeSection === "craft" && (
-          <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:text-[8.25rem]">
+          <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:pr-[24rem] lg:text-[7.5rem]">
             Three crafts,
             <br />
             one workflow.
@@ -229,7 +229,7 @@ export function PortfolioStage() {
         )}
 
         {activeSection === "ai" && (
-          <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:text-[8.25rem]">
+          <p className="select-none text-center text-5xl font-extrabold tracking-[-0.04em] leading-[0.95] text-[var(--watermark)] sm:text-8xl lg:pr-[24rem] lg:text-[7.5rem]">
             Fourth craft:
             <br />
             AI systems.
@@ -245,8 +245,8 @@ export function PortfolioStage() {
         )}
 
         {activeSection === "contact" && (
-          <div className="mx-auto hidden h-full w-full max-w-[1440px] items-center justify-end lg:flex">
-            <p className="-mt-48 mr-6 select-none text-[8.5rem] font-extrabold tracking-[-0.04em] leading-none text-violet">
+          <div className="mx-auto hidden h-full w-full max-w-[1440px] items-start justify-end pt-24 xl:pt-28 lg:flex">
+            <p className="mr-8 select-none text-[7.5rem] xl:text-[8.5rem] font-extrabold tracking-[-0.04em] leading-none text-violet">
               Say hi.
             </p>
           </div>

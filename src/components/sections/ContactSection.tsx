@@ -12,9 +12,9 @@ export function ContactSection({ onOpenContact }: ContactSectionProps) {
     <section
       id="contact"
       aria-label="Contact"
-      className="relative min-h-[105vh] w-full pointer-events-none"
+      className="relative w-full pointer-events-none lg:min-h-[105vh]"
     >
-      <div className="lg:sticky lg:top-0 flex min-h-screen w-full flex-col justify-between px-4 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-24">
+      <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between">
           <div aria-hidden="true" className="h-2" />
 

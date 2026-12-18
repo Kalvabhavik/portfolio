@@ -16,9 +16,9 @@ export function AboutSection({
     <section
       id="about"
       aria-label="About and expertise"
-      className="relative min-h-[115vh] w-full pointer-events-none"
+      className="relative w-full pointer-events-none lg:min-h-[115vh]"
     >
-      <div className="lg:sticky lg:top-0 flex min-h-screen w-full items-center px-4 pb-24 pt-24 sm:px-8 sm:pb-24 sm:pt-24">
+      <div className="lg:sticky lg:top-0 flex w-full items-center px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-8 lg:flex-row lg:items-center">
           {/* Left side: Open over 3D Desk with bottom-left drag hint */}
           <div className="flex min-h-[260px] flex-col justify-end lg:min-h-[66vh] lg:w-[50%]">

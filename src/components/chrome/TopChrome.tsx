@@ -66,7 +66,7 @@ export function TopChrome({
           </button>
 
           {/* Center: Name + subtle ICPC Regionalist 2026 badge */}
-          <div className="pointer-events-auto flex items-center gap-2.5">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/70 bg-surface-pill/85 px-3 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md">
             <button
               type="button"
               onClick={() => onNavigateSection("hero")}
@@ -74,7 +74,11 @@ export function TopChrome({
             >
               {PROFILE_CONFIG.fullName}
             </button>
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-pill px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted backdrop-blur-md">
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-3 w-[1px] bg-border-strong"
+            />
+            <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-violet" />
               ICPC Regionalist 2026
             </span>
