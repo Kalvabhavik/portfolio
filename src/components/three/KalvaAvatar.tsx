@@ -91,32 +91,21 @@ function getFaceHeadTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // 1. Warm peachy skin base with subtle vertical studio lighting gradient
+    // 1. Clean natural warm skin tone (no pink cheek blush)
     const skinGrad = ctx.createLinearGradient(0, 0, 0, H);
-    skinGrad.addColorStop(0, "#f2ceba");
-    skinGrad.addColorStop(0.55, "#eec6b0");
-    skinGrad.addColorStop(1, "#dfae96");
+    skinGrad.addColorStop(0, "#edc5ae");
+    skinGrad.addColorStop(0.55, "#e6b99f");
+    skinGrad.addColorStop(1, "#d5a389");
     ctx.fillStyle = skinGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Soft cheek warmth (matching Tripo GLB & reference avatar)
-    [438, 586].forEach((cx) => {
-      const blush = ctx.createRadialGradient(cx, 286, 4, cx, 286, 36);
-      blush.addColorStop(0, "rgba(232, 138, 120, 0.34)");
-      blush.addColorStop(1, "rgba(232, 138, 120, 0)");
-      ctx.fillStyle = blush;
-      ctx.beginPath();
-      ctx.arc(cx, 286, 36, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Subtle under-eye & nose-bridge warmth
-    const noseWarm = ctx.createRadialGradient(512, 272, 2, 512, 272, 26);
-    noseWarm.addColorStop(0, "rgba(218, 152, 126, 0.25)");
-    noseWarm.addColorStop(1, "rgba(218, 152, 126, 0)");
+    // Subtle natural nose-bridge contour without pink blush
+    const noseWarm = ctx.createRadialGradient(512, 272, 2, 512, 272, 24);
+    noseWarm.addColorStop(0, "rgba(196, 140, 114, 0.18)");
+    noseWarm.addColorStop(1, "rgba(196, 140, 114, 0)");
     ctx.fillStyle = noseWarm;
     ctx.beginPath();
-    ctx.arc(512, 272, 26, 0, Math.PI * 2);
+    ctx.arc(512, 272, 24, 0, Math.PI * 2);
     ctx.fill();
 
     // 3. Expressive Almond Eyes (smooth sclera, espresso iris, catchlights, upper lid crease)
@@ -210,26 +199,24 @@ function getFaceHeadTexture(): THREE.CanvasTexture {
       ctx.restore();
     };
 
-    drawEye(460, 248, -1);
-    drawEye(564, 248, 1);
+    drawEye(465, 248, -1);
+    drawEye(559, 248, 1);
 
-    // 4. Tapered Natural Curved Eyebrows (matching Tripo GLB brow curve)
+    // 4. Tapered Natural Curved Eyebrows (matching oval face proportion)
     const drawBrow = (dir: number) => {
       ctx.save();
       ctx.fillStyle = "#16171c";
       ctx.beginPath();
       if (dir < 0) {
-        // Left brow
-        ctx.moveTo(426, 222);
-        ctx.quadraticCurveTo(458, 202, 488, 214);
-        ctx.quadraticCurveTo(489, 221, 484, 223);
-        ctx.quadraticCurveTo(458, 213, 427, 226);
+        ctx.moveTo(433, 222);
+        ctx.quadraticCurveTo(463, 203, 492, 214);
+        ctx.quadraticCurveTo(493, 221, 488, 223);
+        ctx.quadraticCurveTo(463, 213, 434, 226);
       } else {
-        // Right brow
-        ctx.moveTo(598, 222);
-        ctx.quadraticCurveTo(566, 202, 536, 214);
-        ctx.quadraticCurveTo(535, 221, 540, 223);
-        ctx.quadraticCurveTo(566, 213, 597, 226);
+        ctx.moveTo(591, 222);
+        ctx.quadraticCurveTo(561, 203, 532, 214);
+        ctx.quadraticCurveTo(531, 221, 536, 223);
+        ctx.quadraticCurveTo(561, 213, 590, 226);
       }
       ctx.closePath();
       ctx.fill();
@@ -238,27 +225,24 @@ function getFaceHeadTexture(): THREE.CanvasTexture {
     drawBrow(-1);
     drawBrow(1);
 
-    // 5. Warm Friendly Lips & Smile Curve (sitting right below 3D mustache)
+    // 5. Natural Lips & Subtle Smile Curve (sitting right below 3D mustache)
     ctx.save();
-    // Subtle philtrum/mouth shadow
-    ctx.fillStyle = "rgba(176, 104, 88, 0.25)";
+    ctx.fillStyle = "rgba(164, 108, 92, 0.2)";
     ctx.beginPath();
-    ctx.ellipse(512, 330, 24, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(512, 333, 21, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Upper lip & soft smile line
-    ctx.strokeStyle = "#9c5c52";
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "#8f5950";
+    ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(489, 326);
-    ctx.quadraticCurveTo(512, 335, 535, 326);
+    ctx.moveTo(492, 329);
+    ctx.quadraticCurveTo(512, 337, 532, 329);
     ctx.stroke();
 
-    // Lower lip highlight cushion
-    ctx.fillStyle = "rgba(214, 134, 120, 0.65)";
+    ctx.fillStyle = "rgba(194, 126, 114, 0.55)";
     ctx.beginPath();
-    ctx.ellipse(512, 334, 16, 4.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(512, 336, 14, 4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -1126,10 +1110,10 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
             </mesh>
 
             <group ref={headRef} position={[0, 0.31, 0.01]}>
-              {/* Smooth UV-painted head sphere (rotated -90 deg Y so u=0.5 faces +Z) */}
+              {/* Realistic sleek oval head (rotation -90 Y maps local Z -> world X width) */}
               <mesh
                 rotation={[0, -Math.PI / 2, 0]}
-                scale={[0.96, 1.04, 1.0]}
+                scale={[0.88, 1.12, 0.82]}
                 castShadow
                 receiveShadow
               >
@@ -1141,30 +1125,31 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
                 />
               </mesh>
 
-              {/* Soft seamless rounded lower jaw */}
+              {/* Tapered oval jawline & chin (no chubby cheeks) */}
               <mesh
-                position={[0, -0.09, 0.025]}
-                scale={[0.88, 0.72, 0.85]}
+                position={[0, -0.115, 0.018]}
+                scale={[0.64, 0.72, 0.72]}
                 castShadow
               >
                 <sphereGeometry args={[0.195, 28, 22]} />
-                <meshStandardMaterial color={COLORS.skin} roughness={0.78} />
+                <meshStandardMaterial color="#e6b99f" roughness={0.78} />
               </mesh>
 
-              {/* Cute 3D sculpted ski-slope nose */}
-              <mesh position={[0, -0.032, 0.242]} rotation={[0.32, 0, 0]}>
-                <capsuleGeometry args={[0.018, 0.02, 8, 12]} />
-                <meshStandardMaterial color={COLORS.skin} roughness={0.76} />
+              {/* Cute 3D sculpted nose aligned to oval front depth */}
+              <mesh position={[0, -0.028, 0.214]} rotation={[0.32, 0, 0]}>
+                <capsuleGeometry args={[0.016, 0.022, 8, 12]} />
+                <meshStandardMaterial color="#e6b99f" roughness={0.76} />
               </mesh>
-              <mesh position={[0, -0.045, 0.254]} scale={[1.15, 0.9, 0.95]}>
-                <sphereGeometry args={[0.024, 14, 12]} />
-                <meshStandardMaterial color={COLORS.skinShade} roughness={0.76} />
+              <mesh position={[0, -0.042, 0.225]} scale={[1.08, 0.88, 0.92]}>
+                <sphereGeometry args={[0.021, 14, 12]} />
+                <meshStandardMaterial color="#dcb097" roughness={0.76} />
               </mesh>
 
               {/* Signature 3D Curved Black Mustache */}
               <mesh
                 geometry={mustacheGeo}
-                position={[0, -0.084, 0.238]}
+                position={[0, -0.082, 0.209]}
+                scale={[0.88, 0.92, 0.9]}
                 castShadow
               >
                 <meshStandardMaterial color={COLORS.mustache} roughness={0.76} />
@@ -1174,29 +1159,26 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
               {[-1, 1].map((side) => (
                 <group
                   key={side}
-                  position={[side * 0.244, -0.014, -0.008]}
+                  position={[side * 0.202, -0.012, -0.008]}
                   rotation={[0, side * 0.2, side * -0.06]}
                 >
-                  <mesh scale={[0.52, 1.0, 0.72]} castShadow>
-                    <sphereGeometry args={[0.052, 16, 14]} />
-                    <meshStandardMaterial color={COLORS.skin} roughness={0.76} />
+                  <mesh scale={[0.5, 0.98, 0.7]} castShadow>
+                    <sphereGeometry args={[0.048, 16, 14]} />
+                    <meshStandardMaterial color="#e6b99f" roughness={0.76} />
                   </mesh>
                   <mesh
-                    position={[side * 0.01, 0, 0.005]}
+                    position={[side * 0.009, 0, 0.005]}
                     scale={[0.38, 0.72, 0.5]}
                   >
-                    <sphereGeometry args={[0.034, 12, 10]} />
-                    <meshStandardMaterial
-                      color={COLORS.skinShade}
-                      roughness={0.78}
-                    />
+                    <sphereGeometry args={[0.032, 12, 10]} />
+                    <meshStandardMaterial color="#d8a990" roughness={0.78} />
                   </mesh>
                   <mesh
-                    position={[side * 0.02, -0.008, 0.01]}
+                    position={[side * 0.018, -0.008, 0.009]}
                     rotation={[0, 0, Math.PI / 2]}
                     castShadow
                   >
-                    <capsuleGeometry args={[0.016, 0.016, 8, 14]} />
+                    <capsuleGeometry args={[0.015, 0.015, 8, 14]} />
                     <meshStandardMaterial
                       color={COLORS.earbud}
                       roughness={0.22}
@@ -1204,10 +1186,10 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
                     />
                   </mesh>
                   <mesh
-                    position={[side * 0.028, -0.008, 0.01]}
+                    position={[side * 0.025, -0.008, 0.009]}
                     rotation={[0, Math.PI / 2, 0]}
                   >
-                    <torusGeometry args={[0.011, 0.003, 8, 16]} />
+                    <torusGeometry args={[0.01, 0.0028, 8, 16]} />
                     <meshStandardMaterial
                       color={COLORS.earbudInner}
                       roughness={0.2}
@@ -1217,8 +1199,8 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
                 </group>
               ))}
 
-              {/* ==================== SCULPTED LAYERED JET-BLACK HAIR (Inspired by Tripo GLB) ==================== */}
-              <group position={[0, 0.062, -0.024]}>
+              {/* ==================== SCULPTED LAYERED JET-BLACK HAIR (Fitted to Oval Head) ==================== */}
+              <group position={[0, 0.072, -0.02]} scale={[0.85, 1.04, 0.9]}>
                 <mesh
                   position={[0, 0.065, -0.015]}
                   scale={[1.05, 0.88, 1.05]}
