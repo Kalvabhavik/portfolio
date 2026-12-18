@@ -1,26 +1,218 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   Design System Tokens — Day / Dusk / Night Studio Atmosphere
+   ========================================================================== */
+
+:root,
+[data-theme="day"] {
+  --bg-sky: #e8eff6;
+  --bg-studio: #f2efe9;
+  --bg-gradient: linear-gradient(180deg, #e8eff6 0%, #edf1f2 46%, #f2efe9 100%);
+
+  --ink: #111115;
+  --ink-strong: #09090d;
+  --muted: #5b5c66;
+  --muted-soft: rgba(91, 92, 102, 0.56);
+
+  --card: #f7f5ef;
+  --card-elevated: rgba(247, 245, 239, 0.92);
+  --surface-pill: rgba(255, 255, 255, 0.72);
+  --surface-hover: rgba(17, 17, 21, 0.05);
+
+  --border: rgba(17, 17, 21, 0.1);
+  --border-strong: rgba(17, 17, 21, 0.2);
+
+  --violet: #6324f2;
+  --violet-soft: rgba(99, 36, 242, 0.12);
+  --lime: #b6ff46;
+  --lime-ink: #111115;
+  --pink: #f43f8e;
+  --cyan: #2ec5e8;
+
+  --watermark: rgba(17, 17, 21, 0.14);
+  --scrubber-track: rgba(17, 17, 21, 0.18);
+
+  --shadow-card: 0 20px 50px rgba(17, 17, 21, 0.08), 0 1px 3px rgba(17, 17, 21, 0.06);
+  --shadow-pill: 0 4px 16px rgba(17, 17, 21, 0.06);
+}
+
+[data-theme="dusk"] {
+  --bg-sky: #1f2033;
+  --bg-studio: #2b2438;
+  --bg-gradient: linear-gradient(180deg, #1f2033 0%, #252236 48%, #2b2438 100%);
+
+  --ink: #f5f2eb;
+  --ink-strong: #ffffff;
+  --muted: #b9b2c9;
+  --muted-soft: rgba(185, 178, 201, 0.56);
+
+  --card: #262238;
+  --card-elevated: rgba(38, 34, 56, 0.92);
+  --surface-pill: rgba(43, 36, 56, 0.78);
+  --surface-hover: rgba(245, 242, 235, 0.08);
+
+  --border: rgba(245, 242, 235, 0.12);
+  --border-strong: rgba(245, 242, 235, 0.24);
+
+  --violet: #8b5cf6;
+  --violet-soft: rgba(139, 92, 246, 0.2);
+  --lime: #bef264;
+  --lime-ink: #111115;
+  --pink: #f472b6;
+  --cyan: #67e8f9;
+
+  --watermark: rgba(245, 242, 235, 0.09);
+  --scrubber-track: rgba(245, 242, 235, 0.2);
+
+  --shadow-card: 0 24px 60px rgba(8, 7, 16, 0.45), 0 1px 2px rgba(255, 255, 255, 0.05);
+  --shadow-pill: 0 4px 16px rgba(8, 7, 16, 0.35);
+}
+
+[data-theme="night"] {
+  --bg-sky: #0c0d14;
+  --bg-studio: #141522;
+  --bg-gradient: linear-gradient(180deg, #0c0d14 0%, #10111b 48%, #141522 100%);
+
+  --ink: #f4f4f8;
+  --ink-strong: #ffffff;
+  --muted: #9b9db0;
+  --muted-soft: rgba(155, 157, 176, 0.52);
+
+  --card: #161724;
+  --card-elevated: rgba(22, 23, 36, 0.92);
+  --surface-pill: rgba(20, 21, 34, 0.8);
+  --surface-hover: rgba(244, 244, 248, 0.07);
+
+  --border: rgba(244, 244, 248, 0.1);
+  --border-strong: rgba(244, 244, 248, 0.22);
+
+  --violet: #7c3aed;
+  --violet-soft: rgba(124, 58, 237, 0.22);
+  --lime: #b6ff46;
+  --lime-ink: #0c0d14;
+  --pink: #ec4899;
+  --cyan: #22d3ee;
+
+  --watermark: rgba(244, 244, 248, 0.07);
+  --scrubber-track: rgba(244, 244, 248, 0.18);
+
+  --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(255, 255, 255, 0.04);
+  --shadow-pill: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-sky: var(--bg-sky);
+  --color-bg-studio: var(--bg-studio);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-muted: var(--muted);
+  --color-muted-soft: var(--muted-soft);
+  --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
+  --color-surface-pill: var(--surface-pill);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-pink: var(--pink);
+  --color-cyan: var(--cyan);
+  --color-watermark: var(--watermark);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-hand: var(--font-caveat), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html[data-theme="dusk"],
+html[data-theme="night"] {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition:
+    background 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s ease;
+}
+
+/* Subtle architectural grid and noise helpers */
+.studio-backdrop {
+  background: var(--bg-gradient);
+  transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-card {
+  background: var(--card-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(14px);
+}
+
+.studio-pill {
+  background: var(--surface-pill);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pill);
+  backdrop-filter: blur(12px);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Outlined giant numeral behind the 3D avatar in Selected Work */
+.work-index-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--border-strong);
+  user-select: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111115 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }
