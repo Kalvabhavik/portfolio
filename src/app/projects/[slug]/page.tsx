@@ -25,8 +25,17 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.title} — ${PROFILE_CONFIG.fullName}`,
-    description: project.tagline,
+    title: project.title,
+    description: `${project.title} by ${PROFILE_CONFIG.fullName} — ${project.tagline}`,
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
+    openGraph: {
+      title: `${project.title} | ${PROFILE_CONFIG.fullName}`,
+      description: project.tagline,
+      url: `/projects/${project.slug}`,
+      type: "article",
+    },
   };
 }
 

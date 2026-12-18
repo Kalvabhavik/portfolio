@@ -85,9 +85,12 @@ export function HeroSection({
                   : "translate-y-0 opacity-100"
               }`}
             >
-              {/* Bottom-left bold display headline */}
+              {/* Bottom-left bold display headline with clear Kalva Bhavik identity */}
               <div className="max-w-xl">
                 <div className="w-fit rounded-2xl border border-border/50 bg-card-elevated/80 px-4 py-3 shadow-[var(--shadow-pill)] backdrop-blur-md lg:w-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+                  <p className="mb-2 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-violet">
+                    {PROFILE_CONFIG.fullName} · AI Engineer
+                  </p>
                   <h1 className="text-[2.05rem] font-extrabold tracking-[-0.035em] text-ink-strong leading-[0.98] sm:text-5xl lg:text-[4.15rem]">
                     I build
                     <br />
