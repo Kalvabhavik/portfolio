@@ -59,26 +59,28 @@ interface JointTarget {
 }
 
 const COLORS = {
-  skin: "#f1c7b2",
-  skinWarm: "#e6b099",
+  skin: "#f0cbb8",
+  skinShade: "#e3b49d",
+  cheekBlush: "#eab09c",
   hair: "#17181d",
-  mustache: "#141418",
-  brow: "#19191f",
-  eyeDark: "#1a1311",
-  sclera: "#faf8f4",
-  lip: "#cf8b7d",
-  earbud: "#7c3aed",
-  earbudInner: "#5b21b6",
-  blazer: "#dfd3bd",
-  blazerLapel: "#e6dbc7",
-  blazerShadow: "#cbbba0",
-  tee: "#18181b",
-  button: "#35332f",
-  buttonRim: "#5b554c",
-  trouser: "#dcd0b9",
-  loafer: "#e4d8c3",
+  hairHighlight: "#23252d",
+  mustache: "#151519",
+  brow: "#18181e",
+  iris: "#2a1a14",
+  sclera: "#fbf9f6",
+  lip: "#c98376",
+  earbud: "#866ad4",
+  earbudInner: "#6346b5",
+  blazer: "#ded3c0",
+  blazerLapel: "#e6dccb",
+  blazerShadow: "#c8bba5",
+  tee: "#191a1f",
+  button: "#33302b",
+  buttonRim: "#5c564d",
+  trouser: "#d9ceba",
+  loafer: "#e3d7c3",
   loaferSole: "#3a322a",
-  loaferBit: "#b89448",
+  loaferBit: "#c29d4c",
   laptopShell: "#d8dce3",
   laptopDeck: "#22232b",
 };
@@ -97,12 +99,10 @@ function getKbLidTexture(): THREE.CanvasTexture {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 340);
 
-    // Subtle border
     ctx.strokeStyle = "rgba(17,17,21,0.08)";
     ctx.lineWidth = 4;
     ctx.strokeRect(10, 10, 492, 320);
 
-    // Crisp violet KB badge in center
     ctx.fillStyle = "#6324f2";
     ctx.font = '800 86px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = "center";
@@ -146,29 +146,74 @@ function getLaptopScreenTexture(): THREE.CanvasTexture {
 }
 
 function buildMustacheGeometry(): THREE.BufferGeometry {
-  // Symmetric curved chevron/handlebar-tapered mustache matching Kalva's photos
+  // Full arched curved mustache matching Kalva's reference photos
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.056, -0.014, -0.018),
-    new THREE.Vector3(-0.036, -0.002, 0.0),
-    new THREE.Vector3(-0.014, 0.005, 0.008),
-    new THREE.Vector3(0, 0.003, 0.01),
-    new THREE.Vector3(0.014, 0.005, 0.008),
-    new THREE.Vector3(0.036, -0.002, 0.0),
-    new THREE.Vector3(0.056, -0.014, -0.018),
+    new THREE.Vector3(-0.072, -0.02, -0.022),
+    new THREE.Vector3(-0.046, -0.002, 0.002),
+    new THREE.Vector3(-0.018, 0.007, 0.012),
+    new THREE.Vector3(0, 0.005, 0.014),
+    new THREE.Vector3(0.018, 0.007, 0.012),
+    new THREE.Vector3(0.046, -0.002, 0.002),
+    new THREE.Vector3(0.072, -0.02, -0.022),
   ]);
-  const geo = new THREE.TubeGeometry(curve, 24, 0.0105, 10, false);
-  // Taper the tips slightly so corners feel crisp
+  const geo = new THREE.TubeGeometry(curve, 28, 0.0145, 12, false);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
-    const t = Math.min(1, Math.abs(x) / 0.058);
+    const t = Math.min(1, Math.abs(x) / 0.074);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    const centerY = 0.003 - t * t * 0.016;
-    const scaleThickness = 1.08 - t * 0.52;
-    pos.setY(i, centerY + (y - centerY) * scaleThickness * 0.78);
-    pos.setZ(i, z * (1.0 - t * 0.15));
+    const centerY = 0.005 - t * t * 0.024;
+    const taper = 1.12 - t * 0.58;
+    pos.setY(i, centerY + (y - centerY) * taper * 0.85);
+    pos.setZ(i, z * (1.0 - t * 0.14));
   }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildCommaLockGeometry(): THREE.BufferGeometry {
+  // Signature front comma lock curling smoothly onto right-center forehead
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.03, 0.145, 0.155),
+    new THREE.Vector3(0.018, 0.132, 0.215),
+    new THREE.Vector3(0.042, 0.095, 0.245),
+    new THREE.Vector3(0.022, 0.062, 0.248),
+    new THREE.Vector3(-0.006, 0.046, 0.238),
+  ]);
+  const geo = new THREE.TubeGeometry(curve, 24, 0.032, 12, false);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    const t = THREE.MathUtils.clamp((0.145 - y) / 0.1, 0, 1);
+    const taper = 1.15 - t * 0.72;
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const cx = THREE.MathUtils.lerp(0.01, -0.006, t);
+    const cz = THREE.MathUtils.lerp(0.2, 0.238, t);
+    pos.setX(i, cx + (x - cx) * taper);
+    pos.setZ(i, cz + (z - cz) * taper * 0.72);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildVNeckTeeGeometry(): THREE.BufferGeometry {
+  // Clean flat V-neck chest panel nestled inside the cream blazer lapels
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.062, 0.16);
+  shape.lineTo(0.062, 0.16);
+  shape.lineTo(0.045, 0.04);
+  shape.lineTo(0, -0.055);
+  shape.lineTo(-0.045, 0.04);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.025,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: 0.004,
+    bevelThickness: 0.004,
+  });
   geo.computeVertexNormals();
   return geo;
 }
@@ -180,12 +225,12 @@ function computePoseTargets(
   lookOffset: [number, number]
 ): JointTarget {
   const breath = Math.sin(t * 2.1) * 0.012;
-  const idleSway = Math.sin(t * 1.1) * 0.025;
+  const idleSway = Math.sin(t * 1.1) * 0.022;
   const lookX = THREE.MathUtils.clamp(lookOffset[0], -0.25, 0.25);
   const lookY = THREE.MathUtils.clamp(lookOffset[1], -0.18, 0.18);
 
   const base: JointTarget = {
-    pelvisY: 0.79,
+    pelvisY: 0.65,
     pelvisRotX: 0,
     pelvisRotY: 0,
     torsoRotX: breath,
@@ -194,27 +239,27 @@ function computePoseTargets(
     headRotX: -breath * 0.5 + lookY * 0.35,
     headRotY: lookX * 0.5,
     headRotZ: 0,
-    lShoulderX: 0.06,
+    lShoulderX: 0.04,
     lShoulderY: 0,
     lShoulderZ: 0.14,
-    lElbowX: -0.12,
+    lElbowX: -0.1,
     lElbowZ: 0,
-    rShoulderX: 0.06,
+    rShoulderX: 0.04,
     rShoulderY: 0,
     rShoulderZ: -0.14,
-    rElbowX: -0.12,
+    rElbowX: -0.1,
     rElbowZ: 0,
     lHipX: 0,
-    lHipZ: 0.03,
-    lKneeX: 0.04,
+    lHipZ: 0.025,
+    lKneeX: 0.03,
     lAnkleX: 0,
     rHipX: 0,
-    rHipZ: -0.03,
-    rKneeX: 0.04,
+    rHipZ: -0.025,
+    rKneeX: 0.03,
     rAnkleX: 0,
     laptopScale: 0.001,
-    laptopY: 0.28,
-    laptopZ: 0.24,
+    laptopY: 0.22,
+    laptopZ: 0.22,
     laptopRotX: 0.06,
   };
 
@@ -223,30 +268,30 @@ function computePoseTargets(
       const typing = Math.sin(t * 6.5) * 0.04;
       return {
         ...base,
-        pelvisY: 0.19,
+        pelvisY: 0.17,
         pelvisRotX: -0.05,
-        torsoRotX: 0.16 + breath,
-        headRotX: 0.22 + lookY * 0.25,
-        headRotY: -0.08 + lookX * 0.35,
+        torsoRotX: 0.14 + breath,
+        headRotX: 0.18 + lookY * 0.25,
+        headRotY: -0.06 + lookX * 0.35,
         lShoulderX: -0.62,
         lShoulderY: 0.18,
         lShoulderZ: 0.12,
-        lElbowX: -0.82 + typing,
+        lElbowX: -0.8 + typing,
         rShoulderX: -0.62,
         rShoulderY: -0.18,
         rShoulderZ: -0.12,
-        rElbowX: -0.82 - typing,
+        rElbowX: -0.8 - typing,
         lHipX: -1.42,
-        lHipZ: 0.16,
+        lHipZ: 0.15,
         lKneeX: 1.48,
         lAnkleX: 0.12,
         rHipX: -1.42,
-        rHipZ: -0.16,
+        rHipZ: -0.15,
         rKneeX: 1.48,
         rAnkleX: 0.12,
         laptopScale: 1,
-        laptopY: 0.15,
-        laptopZ: 0.33,
+        laptopY: 0.13,
+        laptopZ: 0.31,
         laptopRotX: 0.08,
       };
     }
@@ -254,195 +299,201 @@ function computePoseTargets(
     case "keyboard-sit": {
       return {
         ...base,
-        pelvisY: 0.19,
+        pelvisY: 0.17,
         pelvisRotX: -0.04,
         torsoRotX: 0.08 + breath,
         headRotX: 0.06 + lookY * 0.25,
-        headRotY: 0.05 + lookX * 0.35,
+        headRotY: 0.06 + lookX * 0.35,
         lShoulderX: -0.52,
-        lShoulderY: 0.22,
-        lShoulderZ: 0.12,
+        lShoulderY: 0.14,
+        lShoulderZ: 0.14,
         lElbowX: -0.78,
         rShoulderX: -0.52,
-        rShoulderY: -0.22,
-        rShoulderZ: -0.12,
+        rShoulderY: -0.14,
+        rShoulderZ: -0.14,
         rElbowX: -0.78,
-        lHipX: -1.45,
-        lHipZ: 0.12,
-        lKneeX: 1.46,
-        lAnkleX: 0.08,
-        rHipX: -1.45,
-        rHipZ: -0.12,
-        rKneeX: 1.46,
-        rAnkleX: 0.08,
+        lHipX: -1.42,
+        lHipZ: 0.15,
+        lKneeX: 1.48,
+        lAnkleX: 0.12,
+        rHipX: -1.42,
+        rHipZ: -0.15,
+        rKneeX: 1.48,
+        rAnkleX: 0.12,
         laptopScale: 0.92,
-        laptopY: 0.15,
-        laptopZ: 0.32,
+        laptopY: 0.13,
+        laptopZ: 0.3,
         laptopRotX: 0.05,
       };
     }
 
     case "desk-work": {
-      const typingL = Math.sin(t * 7.2) * 0.05;
-      const typingR = Math.cos(t * 7.2) * 0.05;
+      const typing = Math.sin(t * 7.2) * 0.05;
       return {
         ...base,
-        pelvisY: 0.18,
+        pelvisY: 0.15,
         torsoRotX: 0.12 + breath,
-        headRotX: -0.04 + Math.sin(t * 0.8) * 0.03,
+        torsoRotY: Math.sin(t * 0.8) * 0.03,
+        headRotX: 0.06,
         headRotY: Math.sin(t * 0.6) * 0.06,
-        lShoulderX: -0.72,
+        lShoulderX: -0.78,
         lShoulderY: 0.12,
-        lShoulderZ: 0.08,
-        lElbowX: -0.72 + typingL,
-        rShoulderX: -0.72,
+        lShoulderZ: 0.1,
+        lElbowX: -0.76 + typing,
+        rShoulderX: -0.78,
         rShoulderY: -0.12,
-        rShoulderZ: -0.08,
-        rElbowX: -0.72 + typingR,
-        lHipX: -1.48,
-        lHipZ: 0.08,
-        lKneeX: 1.48,
-        lAnkleX: 0,
-        rHipX: -1.48,
-        rHipZ: -0.08,
-        rKneeX: 1.48,
-        rAnkleX: 0,
-        laptopScale: 0.001,
+        rShoulderZ: -0.1,
+        rElbowX: -0.76 - typing,
+        lHipX: -1.46,
+        lHipZ: 0.12,
+        lKneeX: 1.5,
+        rHipX: -1.46,
+        rHipZ: -0.12,
+        rKneeX: 1.5,
       };
     }
 
     case "craft-present": {
-      // Standing, right arm lifted out to viewer's left presenting the floating craft icon
-      const floatHand = Math.sin(t * 2.2) * 0.04;
       return {
         ...base,
-        pelvisY: 0.79,
-        torsoRotY: -0.06,
-        headRotY: -0.05 + lookX * 0.35,
-        headRotX: lookY * 0.25,
-        // Viewer's left is Kalva's right side (-X in local facing +Z)
-        rShoulderX: -0.58 + floatHand,
-        rShoulderY: -0.18,
-        rShoulderZ: -0.82,
-        rElbowX: -0.48,
-        rElbowZ: -0.22,
-        lShoulderX: 0.06,
-        lShoulderZ: 0.14,
-        lElbowX: -0.16,
-        lHipZ: 0.05,
-        rHipZ: -0.05,
+        torsoRotY: -0.06 + idleSway * 0.3,
+        headRotX: -0.03 + lookY * 0.25,
+        headRotY: -0.04 + lookX * 0.4,
+        lShoulderX: -0.42,
+        lShoulderY: -0.18,
+        lShoulderZ: -0.78 + Math.sin(t * 2.0) * 0.04,
+        lElbowX: -0.68,
+        lElbowZ: -0.12,
+        rShoulderX: 0.06,
+        rShoulderZ: 0.16,
+        rElbowX: -0.16,
       };
     }
 
     case "ai-present": {
-      const floatHand = Math.sin(t * 2.5) * 0.05;
       return {
         ...base,
-        pelvisY: 0.79,
-        torsoRotY: -0.08,
-        torsoRotX: -0.02 + breath,
-        headRotY: -0.04 + lookX * 0.35,
+        torsoRotY: -0.04 + idleSway * 0.3,
         headRotX: -0.03 + lookY * 0.25,
-        rShoulderX: -0.78 + floatHand,
-        rShoulderY: -0.24,
-        rShoulderZ: -0.92,
-        rElbowX: -0.52,
-        rElbowZ: -0.18,
-        lShoulderX: 0.08,
-        lShoulderZ: 0.16,
-        lElbowX: -0.18,
-        lHipZ: 0.06,
-        rHipZ: -0.06,
+        headRotY: -0.03 + lookX * 0.4,
+        lShoulderX: -0.5,
+        lShoulderY: -0.22,
+        lShoulderZ: -0.72 + Math.sin(t * 1.9) * 0.04,
+        lElbowX: -0.72,
+        lElbowZ: -0.16,
+        rShoulderX: 0.06,
+        rShoulderZ: 0.15,
+        rElbowX: -0.14,
       };
     }
 
     case "work-showcase": {
-      // Standing left of center, gesturing with left arm toward the UI project frame on his left (+X)
-      const gesture = Math.sin(t * 1.8) * 0.04;
       return {
         ...base,
-        pelvisY: 0.79,
-        torsoRotY: 0.14,
-        headRotY: 0.08 + lookX * 0.3,
-        headRotX: lookY * 0.25,
-        lShoulderX: -0.52 + gesture,
-        lShoulderY: 0.24,
-        lShoulderZ: 0.78,
-        lElbowX: -0.44,
-        lElbowZ: 0.16,
-        rShoulderX: 0.06,
-        rShoulderZ: -0.14,
-        rElbowX: -0.14,
-        lHipZ: 0.05,
-        rHipZ: -0.05,
+        torsoRotY: 0.14 + idleSway * 0.25,
+        headRotY: 0.08 + lookX * 0.35,
+        headRotX: lookY * 0.22,
+        lShoulderX: 0.08,
+        lShoulderZ: -0.15,
+        lElbowX: -0.14,
+        rShoulderX: -0.48,
+        rShoulderY: 0.22,
+        rShoulderZ: 0.72 + Math.sin(t * 1.8) * 0.035,
+        rElbowX: -0.48,
+        rElbowZ: 0.12,
       };
     }
 
     case "path-walk": {
-      const s = Math.sin(walkPhase);
-      const c = Math.cos(walkPhase);
-      const stride = 0.56;
-      const armSwing = 0.42;
-      const bob = Math.abs(s) * 0.045;
-      const lKnee = Math.max(0.06, -c * 0.62 + 0.18);
-      const rKnee = Math.max(0.06, c * 0.62 + 0.18);
-
+      const stride = Math.sin(walkPhase);
+      const liftL = Math.max(0, Math.sin(walkPhase)) * 0.38;
+      const liftR = Math.max(0, -Math.sin(walkPhase)) * 0.38;
       return {
         ...base,
-        pelvisY: 0.77 + bob,
-        pelvisRotY: s * 0.06,
-        torsoRotX: 0.08 + breath,
-        torsoRotY: -s * 0.08,
+        pelvisY: 0.65 + Math.abs(Math.cos(walkPhase)) * 0.025,
+        torsoRotX: 0.06 + breath,
+        torsoRotY: -stride * 0.08,
         headRotX: -0.02,
-        headRotY: s * 0.04,
-        lHipX: s * stride,
+        headRotY: stride * 0.03,
+        lShoulderX: -stride * 0.46,
+        lShoulderZ: 0.12,
+        lElbowX: -0.26 - Math.max(0, -stride) * 0.22,
+        rShoulderX: stride * 0.46,
+        rShoulderZ: -0.12,
+        rElbowX: -0.26 - Math.max(0, stride) * 0.22,
+        lHipX: stride * 0.52,
         lHipZ: 0.03,
-        lKneeX: lKnee,
-        lAnkleX: -s * 0.18,
-        rHipX: -s * stride,
+        lKneeX: liftL + 0.08,
+        lAnkleX: -liftL * 0.35,
+        rHipX: -stride * 0.52,
         rHipZ: -0.03,
-        rKneeX: rKnee,
-        rAnkleX: s * 0.18,
-        lShoulderX: -s * armSwing + 0.05,
-        lShoulderZ: 0.14,
-        lElbowX: -0.28 - Math.max(0, s) * 0.22,
-        rShoulderX: s * armSwing + 0.05,
-        rShoulderZ: -0.14,
-        rElbowX: -0.28 - Math.max(0, -s) * 0.22,
+        rKneeX: liftR + 0.08,
+        rAnkleX: -liftR * 0.35,
       };
     }
 
     case "contact-wave": {
-      // Sitting on neon-lime keycap, left hand resting near stacked books, right arm waving
-      const wave = Math.sin(t * 4.6) * 0.34;
+      const wave = Math.sin(t * 5.2) * 0.24;
       return {
         ...base,
-        pelvisY: 0.19,
-        torsoRotX: -0.02 + breath,
-        torsoRotZ: -0.04,
-        headRotZ: 0.05,
-        headRotY: -0.05 + lookX * 0.3,
-        headRotX: lookY * 0.2,
-        // Right arm raised high waving
-        rShoulderX: -0.35,
-        rShoulderY: 0.1,
-        rShoulderZ: -2.28,
-        rElbowX: -0.15,
-        rElbowZ: -0.42 + wave,
-        // Left arm extended gently down onto the books
-        lShoulderX: -0.18,
-        lShoulderZ: 0.56,
-        lElbowX: -0.22,
-        lElbowZ: 0.08,
+        pelvisY: 0.17,
+        pelvisRotX: -0.06,
+        torsoRotX: 0.04 + breath,
+        headRotX: -0.02 + lookY * 0.22,
+        headRotY: -0.04 + lookX * 0.3,
+        headRotZ: Math.sin(t * 2.2) * 0.035,
+        lShoulderX: -0.22,
+        lShoulderZ: -0.92,
+        lElbowX: -1.48,
+        lElbowZ: -0.28 + wave,
+        rShoulderX: 0.12,
+        rShoulderZ: 0.26,
+        rElbowX: -0.45,
         lHipX: -1.42,
         lHipZ: 0.15,
-        lKneeX: 1.46,
+        lKneeX: 1.48,
         rHipX: -1.42,
         rHipZ: -0.15,
-        rKneeX: 1.46,
+        rKneeX: 1.48,
       };
     }
   }
+}
+
+/**
+ * Stylized 5-finger articulated hand matching the 4 reference photos.
+ */
+function StylizedHand({ isLeft }: { isLeft: boolean }) {
+  const thumbX = isLeft ? 0.024 : -0.024;
+  const thumbRotZ = isLeft ? -0.48 : 0.48;
+  return (
+    <group position={[0, -0.175, 0]}>
+      {/* Palm */}
+      <mesh scale={[0.88, 1.0, 0.52]} castShadow>
+        <sphereGeometry args={[0.033, 14, 12]} />
+        <meshStandardMaterial color={COLORS.skin} roughness={0.72} />
+      </mesh>
+      {/* Thumb */}
+      <mesh position={[thumbX, -0.008, 0.015]} rotation={[0.18, 0, thumbRotZ]}>
+        <capsuleGeometry args={[0.0085, 0.022, 6, 8]} />
+        <meshStandardMaterial color={COLORS.skin} roughness={0.72} />
+      </mesh>
+      {/* Four distinct fingers */}
+      {[-0.018, -0.006, 0.006, 0.018].map((fx, idx) => (
+        <mesh
+          key={idx}
+          position={[fx, -0.042, 0.002]}
+          rotation={[0.06, 0, (idx - 1.5) * 0.06]}
+          castShadow
+        >
+          <capsuleGeometry
+            args={[0.0065, idx === 1 || idx === 2 ? 0.032 : 0.026, 6, 8]}
+          />
+          <meshStandardMaterial color={COLORS.skin} roughness={0.72} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
@@ -457,22 +508,21 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
   const pelvisRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
-
   const lShoulderRef = useRef<THREE.Group>(null);
   const lElbowRef = useRef<THREE.Group>(null);
   const rShoulderRef = useRef<THREE.Group>(null);
   const rElbowRef = useRef<THREE.Group>(null);
-
   const lHipRef = useRef<THREE.Group>(null);
   const lKneeRef = useRef<THREE.Group>(null);
   const lAnkleRef = useRef<THREE.Group>(null);
   const rHipRef = useRef<THREE.Group>(null);
   const rKneeRef = useRef<THREE.Group>(null);
   const rAnkleRef = useRef<THREE.Group>(null);
-
   const laptopRef = useRef<THREE.Group>(null);
 
   const mustacheGeo = useMemo(() => buildMustacheGeometry(), []);
+  const commaLockGeo = useMemo(() => buildCommaLockGeometry(), []);
+  const vNeckTeeGeo = useMemo(() => buildVNeckTeeGeometry(), []);
   const kbLidTexture = useMemo(() => getKbLidTexture(), []);
   const laptopScreenTex = useMemo(() => getLaptopScreenTexture(), []);
 
@@ -481,7 +531,7 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
     const t = state.clock.getElapsedTime();
     const activeWalkPhase = walkPhaseRef ? walkPhaseRef.current : walkPhase;
     const target = computePoseTargets(pose, t, activeWalkPhase, lookOffset);
-    const k = 10;
+    const k = 9;
 
     if (pelvisRef.current) {
       pelvisRef.current.position.y = THREE.MathUtils.damp(
@@ -710,37 +760,44 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
 
   return (
     <group position={position} rotation={rotation} scale={scale}>
-      <group ref={pelvisRef} position={[0, 0.79, 0]}>
-        {/* Trouser waistband / pelvic block */}
-        <mesh position={[0, 0.02, 0]} scale={[1.15, 0.85, 0.85]} castShadow>
-          <sphereGeometry args={[0.145, 20, 16]} />
-          <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
+      <group ref={pelvisRef} position={[0, 0.65, 0]}>
+        {/* Trouser waistband / pelvic volume */}
+        <mesh position={[0, 0.02, 0]} scale={[1.18, 0.85, 0.86]} castShadow>
+          <sphereGeometry args={[0.145, 22, 18]} />
+          <meshStandardMaterial color={COLORS.trouser} roughness={0.78} />
         </mesh>
 
         {/* Silver KB laptop prop (active in sitting-on-keycap poses) */}
-        <group ref={laptopRef} position={[0, 0.15, 0.33]} scale={0.001}>
-          {/* Lower base deck */}
+        <group ref={laptopRef} position={[0, 0.13, 0.31]} scale={0.001}>
           <mesh position={[0, 0, 0]} castShadow>
             <boxGeometry args={[0.36, 0.014, 0.24]} />
-            <meshStandardMaterial color={COLORS.laptopShell} roughness={0.28} metalness={0.5} />
+            <meshStandardMaterial
+              color={COLORS.laptopShell}
+              roughness={0.28}
+              metalness={0.5}
+            />
           </mesh>
-          {/* Dark keyboard inset */}
           <mesh position={[0, 0.009, 0.01]}>
             <boxGeometry args={[0.3, 0.004, 0.13]} />
             <meshStandardMaterial color={COLORS.laptopDeck} roughness={0.55} />
           </mesh>
-          {/* Trackpad */}
           <mesh position={[0, 0.0085, 0.095]}>
             <boxGeometry args={[0.1, 0.003, 0.05]} />
-            <meshStandardMaterial color="#b6bcc7" roughness={0.35} metalness={0.3} />
+            <meshStandardMaterial
+              color="#b6bcc7"
+              roughness={0.35}
+              metalness={0.3}
+            />
           </mesh>
-          {/* Hinged Display Lid angled slightly away from Kalva so KB logo faces viewer */}
           <group position={[0, 0.006, -0.115]} rotation={[-0.3, 0, 0]}>
             <mesh position={[0, 0.115, 0]} castShadow>
               <boxGeometry args={[0.36, 0.23, 0.012]} />
-              <meshStandardMaterial color={COLORS.laptopShell} roughness={0.26} metalness={0.5} />
+              <meshStandardMaterial
+                color={COLORS.laptopShell}
+                roughness={0.26}
+                metalness={0.5}
+              />
             </mesh>
-            {/* Inner glowing code screen */}
             <mesh position={[0, 0.115, -0.007]} rotation={[0, Math.PI, 0]}>
               <planeGeometry args={[0.33, 0.2]} />
               <meshStandardMaterial
@@ -750,489 +807,479 @@ export const KalvaAvatar: React.FC<KalvaAvatarProps> = ({
                 roughness={0.2}
               />
             </mesh>
-            {/* Back lid with crisp KB logo facing the camera */}
             <mesh position={[0, 0.115, 0.007]}>
               <planeGeometry args={[0.34, 0.21]} />
-              <meshStandardMaterial map={kbLidTexture} roughness={0.26} metalness={0.4} />
+              <meshStandardMaterial
+                map={kbLidTexture}
+                roughness={0.26}
+                metalness={0.4}
+              />
             </mesh>
           </group>
         </group>
 
-        {/* ==================== TORSO (Cream Double-Breasted Blazer) ==================== */}
-        <group ref={torsoRef} position={[0, 0.05, 0]}>
-          {/* Blazer main torso body */}
-          <mesh position={[0, 0.22, 0]} scale={[1.28, 1.45, 0.88]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.138, 0.13, 0.34, 24]} />
-            <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
-          </mesh>
-
-          {/* Blazer lower tailored hem/skirt */}
-          <mesh position={[0, -0.02, 0.005]} scale={[1.34, 1, 0.92]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.138, 0.156, 0.22, 24]} />
-            <meshStandardMaterial color={COLORS.blazer} roughness={0.74} />
-          </mesh>
-
-          {/* Shoulder pads / structured tailoring */}
-          <mesh position={[-0.15, 0.37, 0]} scale={[1.1, 0.72, 0.95]} castShadow>
-            <sphereGeometry args={[0.072, 16, 14]} />
-            <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
-          </mesh>
-          <mesh position={[0.15, 0.37, 0]} scale={[1.1, 0.72, 0.95]} castShadow>
-            <sphereGeometry args={[0.072, 16, 14]} />
-            <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
-          </mesh>
-
-          {/* Black crew-neck inner tee visible in blazer V-opening */}
-          <mesh position={[0, 0.32, 0.088]} rotation={[0.08, 0, 0]}>
-            <cylinderGeometry args={[0.068, 0.042, 0.22, 18]} />
-            <meshStandardMaterial color={COLORS.tee} roughness={0.85} />
-          </mesh>
-          {/* Crew-neck collar ring */}
-          <mesh position={[0, 0.432, 0.012]} rotation={[Math.PI / 2 + 0.18, 0, 0]}>
-            <torusGeometry args={[0.076, 0.016, 10, 24]} />
-            <meshStandardMaterial color={COLORS.tee} roughness={0.85} />
-          </mesh>
-
-          {/* Left & Right Notched Lapels */}
+        {/* ==================== TORSO (Relaxed Cream Double-Breasted Blazer) ==================== */}
+        <group ref={torsoRef} position={[0, 0.04, 0]}>
+          {/* Blazer main relaxed jacket */}
           <mesh
-            position={[-0.065, 0.295, 0.112]}
+            position={[0, 0.18, 0]}
+            scale={[1.28, 1.18, 0.88]}
+            castShadow
+            receiveShadow
+          >
+            <cylinderGeometry args={[0.132, 0.148, 0.34, 24]} />
+            <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
+          </mesh>
+
+          {/* Lower double-breasted skirt hem overlapping hips */}
+          <mesh
+            position={[0, -0.02, 0.004]}
+            scale={[1.32, 0.95, 0.92]}
+            castShadow
+            receiveShadow
+          >
+            <cylinderGeometry args={[0.146, 0.16, 0.18, 24]} />
+            <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
+          </mesh>
+
+          {/* Soft dropped blazer shoulders */}
+          {[-0.148, 0.148].map((sx, idx) => (
+            <mesh
+              key={idx}
+              position={[sx, 0.33, 0]}
+              scale={[1.05, 0.72, 0.92]}
+              castShadow
+            >
+              <sphereGeometry args={[0.068, 16, 14]} />
+              <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
+            </mesh>
+          ))}
+
+          {/* Flat V-neck black inner tee chest panel */}
+          <mesh
+            geometry={vNeckTeeGeo}
+            position={[0, 0.205, 0.102]}
+            rotation={[-0.08, 0, 0]}
+          >
+            <meshStandardMaterial color={COLORS.tee} roughness={0.86} />
+          </mesh>
+
+          {/* Left & Right Tailored Notched Lapels */}
+          <mesh
+            position={[-0.056, 0.265, 0.118]}
             rotation={[0.04, 0.12, -0.34]}
             castShadow
           >
-            <boxGeometry args={[0.065, 0.24, 0.022]} />
-            <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.68} />
+            <boxGeometry args={[0.054, 0.21, 0.02]} />
+            <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.7} />
           </mesh>
           <mesh
-            position={[0.065, 0.295, 0.112]}
+            position={[0.056, 0.265, 0.118]}
             rotation={[0.04, -0.12, 0.34]}
             castShadow
           >
-            <boxGeometry args={[0.065, 0.24, 0.022]} />
-            <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.68} />
-          </mesh>
-          {/* Back collar fold */}
-          <mesh position={[0, 0.435, -0.02]} rotation={[0.25, 0, 0]}>
-            <torusGeometry args={[0.095, 0.019, 10, 24, Math.PI * 1.15]} />
+            <boxGeometry args={[0.054, 0.21, 0.02]} />
             <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.7} />
           </mesh>
+          {/* Back shawl collar fold */}
+          <mesh position={[0, 0.375, -0.022]} rotation={[0.28, 0, 0]}>
+            <torusGeometry args={[0.088, 0.017, 10, 24, Math.PI * 1.15]} />
+            <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.72} />
+          </mesh>
 
-          {/* Two signature dark double-breasted blazer buttons */}
+          {/* Double-breasted dark horn buttons */}
           {[-0.058, 0.058].map((bx, idx) => (
-            <group key={idx} position={[bx, 0.08, 0.13]} rotation={[Math.PI / 2, 0, 0]}>
+            <group
+              key={idx}
+              position={[bx, 0.09, 0.138]}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
               <mesh>
                 <cylinderGeometry args={[0.017, 0.017, 0.01, 16]} />
-                <meshStandardMaterial color={COLORS.buttonRim} roughness={0.45} metalness={0.25} />
+                <meshStandardMaterial
+                  color={COLORS.buttonRim}
+                  roughness={0.45}
+                  metalness={0.22}
+                />
               </mesh>
               <mesh position={[0, 0.003, 0]}>
                 <cylinderGeometry args={[0.012, 0.012, 0.01, 16]} />
-                <meshStandardMaterial color={COLORS.button} roughness={0.4} metalness={0.15} />
+                <meshStandardMaterial color={COLORS.button} roughness={0.4} />
               </mesh>
             </group>
           ))}
 
-          {/* Subtle blazer pocket flaps */}
-          <mesh position={[-0.1, -0.025, 0.126]} rotation={[0, 0.18, 0]}>
-            <boxGeometry args={[0.075, 0.018, 0.01]} />
-            <meshStandardMaterial color={COLORS.blazerShadow} roughness={0.75} />
+          {/* Pocket flaps */}
+          <mesh position={[-0.096, -0.015, 0.136]} rotation={[0, 0.18, 0]}>
+            <boxGeometry args={[0.068, 0.015, 0.01]} />
+            <meshStandardMaterial color={COLORS.blazerShadow} roughness={0.78} />
           </mesh>
-          <mesh position={[0.1, -0.025, 0.126]} rotation={[0, -0.18, 0]}>
-            <boxGeometry args={[0.075, 0.018, 0.01]} />
-            <meshStandardMaterial color={COLORS.blazerShadow} roughness={0.75} />
+          <mesh position={[0.096, -0.015, 0.136]} rotation={[0, -0.18, 0]}>
+            <boxGeometry args={[0.068, 0.015, 0.01]} />
+            <meshStandardMaterial color={COLORS.blazerShadow} roughness={0.78} />
           </mesh>
 
-          {/* ==================== NECK & HEAD ==================== */}
-          <group position={[0, 0.44, 0]}>
+          {/* ==================== NECK & STYLIZED CHIBI HEAD ==================== */}
+          <group position={[0, 0.37, 0]}>
             {/* Neck */}
-            <mesh position={[0, 0.055, 0]} castShadow>
-              <cylinderGeometry args={[0.06, 0.068, 0.13, 18]} />
-              <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
+            <mesh position={[0, 0.05, 0]} castShadow>
+              <cylinderGeometry args={[0.066, 0.074, 0.12, 20]} />
+              <meshStandardMaterial color={COLORS.skin} roughness={0.72} />
             </mesh>
 
-            <group ref={headRef} position={[0, 0.24, 0.01]}>
-              {/* Cranium + cheeks */}
-              <mesh scale={[0.96, 1.06, 0.96]} castShadow receiveShadow>
-                <sphereGeometry args={[0.195, 32, 28]} />
-                <meshStandardMaterial color={COLORS.skin} roughness={0.6} />
+            <group ref={headRef} position={[0, 0.31, 0.01]}>
+              {/* Main Stylized Rounded Head (larger chibi proportions matching 4 reference photos) */}
+              <mesh scale={[1.0, 1.04, 0.96]} castShadow receiveShadow>
+                <sphereGeometry args={[0.255, 36, 30]} />
+                <meshStandardMaterial color={COLORS.skin} roughness={0.7} />
               </mesh>
-              {/* Soft rounded chin/jaw volume */}
-              <mesh position={[0, -0.065, 0.028]} scale={[0.88, 0.78, 0.88]} castShadow>
-                <sphereGeometry args={[0.162, 24, 20]} />
-                <meshStandardMaterial color={COLORS.skin} roughness={0.6} />
-              </mesh>
-
-              {/* Soft cheek warmth */}
-              <mesh position={[-0.098, -0.035, 0.138]} scale={[1.1, 0.72, 0.5]}>
-                <sphereGeometry args={[0.034, 12, 10]} />
-                <meshStandardMaterial color={COLORS.skinWarm} roughness={0.75} />
-              </mesh>
-              <mesh position={[0.098, -0.035, 0.138]} scale={[1.1, 0.72, 0.5]}>
-                <sphereGeometry args={[0.034, 12, 10]} />
-                <meshStandardMaterial color={COLORS.skinWarm} roughness={0.75} />
+              {/* Soft plump lower cheeks & rounded chin */}
+              <mesh
+                position={[0, -0.088, 0.032]}
+                scale={[0.92, 0.78, 0.88]}
+                castShadow
+              >
+                <sphereGeometry args={[0.205, 28, 22]} />
+                <meshStandardMaterial color={COLORS.skin} roughness={0.7} />
               </mesh>
 
-              {/* Cute sculpted nose */}
-              <mesh position={[0, -0.022, 0.186]} rotation={[0.25, 0, 0]}>
-                <capsuleGeometry args={[0.016, 0.022, 8, 12]} />
-                <meshStandardMaterial color={COLORS.skin} roughness={0.58} />
+              {/* Soft rosy cheek warmth */}
+              {[-0.125, 0.125].map((cx, i) => (
+                <mesh
+                  key={i}
+                  position={[cx, -0.048, 0.195]}
+                  scale={[1.15, 0.75, 0.45]}
+                >
+                  <sphereGeometry args={[0.038, 12, 10]} />
+                  <meshStandardMaterial
+                    color={COLORS.cheekBlush}
+                    roughness={0.84}
+                  />
+                </mesh>
+              ))}
+
+              {/* Cute button / ski-slope profile nose */}
+              <mesh position={[0, -0.032, 0.244]} rotation={[0.32, 0, 0]}>
+                <capsuleGeometry args={[0.02, 0.022, 8, 12]} />
+                <meshStandardMaterial color={COLORS.skin} roughness={0.68} />
               </mesh>
-              <mesh position={[0, -0.035, 0.195]}>
-                <sphereGeometry args={[0.02, 14, 12]} />
-                <meshStandardMaterial color={COLORS.skinWarm} roughness={0.6} />
+              <mesh position={[0, -0.046, 0.256]} scale={[1.15, 0.92, 0.95]}>
+                <sphereGeometry args={[0.025, 14, 12]} />
+                <meshStandardMaterial color={COLORS.skinShade} roughness={0.7} />
               </mesh>
 
-              {/* Eyes & Brows */}
+              {/* Expressive Almond Brown Eyes & Arched Eyebrows */}
               {[-1, 1].map((side) => (
-                <group key={side} position={[side * 0.068, 0.02, 0.158]}>
+                <group
+                  key={side}
+                  position={[side * 0.084, 0.012, 0.229]}
+                  rotation={[0, side * 0.28, 0]}
+                >
                   {/* Sclera */}
-                  <mesh scale={[1.18, 0.82, 0.55]}>
-                    <sphereGeometry args={[0.024, 16, 14]} />
+                  <mesh scale={[1.28, 0.85, 0.56]}>
+                    <sphereGeometry args={[0.034, 18, 16]} />
                     <meshStandardMaterial color={COLORS.sclera} roughness={0.28} />
                   </mesh>
-                  {/* Dark iris/pupil */}
-                  <mesh position={[0, -0.001, 0.01]} scale={[1, 1, 0.6]}>
-                    <sphereGeometry args={[0.014, 16, 14]} />
-                    <meshStandardMaterial color={COLORS.eyeDark} roughness={0.18} />
+                  {/* Warm deep brown iris */}
+                  <mesh position={[0, -0.002, 0.013]} scale={[1.02, 1.02, 0.56]}>
+                    <sphereGeometry args={[0.022, 18, 16]} />
+                    <meshStandardMaterial color={COLORS.iris} roughness={0.2} />
                   </mesh>
-                  {/* Specular catchlight */}
-                  <mesh position={[0.005, 0.004, 0.018]}>
-                    <sphereGeometry args={[0.0035, 8, 8]} />
+                  {/* Crisp specular eye catchlight */}
+                  <mesh position={[0.008, 0.007, 0.024]}>
+                    <sphereGeometry args={[0.0055, 8, 8]} />
                     <meshBasicMaterial color="#ffffff" />
                   </mesh>
-                  {/* Upper lash line */}
-                  <mesh position={[0, 0.014, 0.008]} rotation={[0.1, side * -0.08, side * -0.08]}>
-                    <boxGeometry args={[0.044, 0.006, 0.012]} />
-                    <meshStandardMaterial color={COLORS.hair} roughness={0.7} />
-                  </mesh>
-                  {/* Eyebrow */}
+                  {/* Soft upper eyelid crease / lash */}
                   <mesh
-                    position={[0, 0.042, 0.01]}
-                    rotation={[0, side * -0.1, side * -0.12]}
+                    position={[0, 0.021, 0.011]}
+                    rotation={[0.08, 0, side * -0.1]}
                   >
-                    <capsuleGeometry args={[0.0055, 0.042, 6, 10]} />
+                    <boxGeometry args={[0.072, 0.008, 0.014]} />
+                    <meshStandardMaterial color={COLORS.hair} roughness={0.72} />
+                  </mesh>
+                  {/* Clean arched eyebrow well below hairline */}
+                  <mesh
+                    position={[0, 0.052, 0.015]}
+                    rotation={[0, 0, Math.PI / 2 + side * -0.12]}
+                  >
+                    <capsuleGeometry args={[0.0065, 0.048, 8, 12]} />
                     <meshStandardMaterial color={COLORS.brow} roughness={0.78} />
                   </mesh>
                 </group>
               ))}
 
-              {/* Crisp Black Curved Mustache */}
+              {/* Signature Curved Black Mustache */}
               <mesh
                 geometry={mustacheGeo}
-                position={[0, -0.065, 0.181]}
+                position={[0, -0.088, 0.236]}
                 castShadow
               >
                 <meshStandardMaterial color={COLORS.mustache} roughness={0.74} />
               </mesh>
 
-              {/* Warm lips / calm smile */}
-              <mesh position={[0, -0.095, 0.169]} scale={[1.45, 0.55, 0.65]}>
-                <sphereGeometry args={[0.02, 14, 10]} />
+              {/* Soft friendly smile lips */}
+              <mesh
+                position={[0, -0.122, 0.222]}
+                scale={[1.55, 0.52, 0.6]}
+              >
+                <sphereGeometry args={[0.025, 16, 12]} />
                 <meshStandardMaterial color={COLORS.lip} roughness={0.62} />
               </mesh>
 
-              {/* Ears + Signature Purple Wireless Earbuds (#7c3aed) */}
+              {/* Ears + Signature Lavender-Purple Wireless Earbuds */}
               {[-1, 1].map((side) => (
                 <group
                   key={side}
-                  position={[side * 0.184, -0.008, -0.005]}
-                  rotation={[0, side * 0.2, side * -0.08]}
+                  position={[side * 0.244, -0.014, -0.008]}
+                  rotation={[0, side * 0.2, side * -0.06]}
                 >
-                  {/* Outer ear */}
                   <mesh scale={[0.52, 1.0, 0.72]} castShadow>
-                    <sphereGeometry args={[0.04, 16, 14]} />
-                    <meshStandardMaterial color={COLORS.skin} roughness={0.64} />
+                    <sphereGeometry args={[0.052, 16, 14]} />
+                    <meshStandardMaterial color={COLORS.skin} roughness={0.7} />
                   </mesh>
-                  {/* Ear inner shadow */}
-                  <mesh position={[side * 0.008, 0, 0.005]} scale={[0.4, 0.72, 0.5]}>
-                    <sphereGeometry args={[0.026, 12, 10]} />
-                    <meshStandardMaterial color={COLORS.skinWarm} roughness={0.7} />
-                  </mesh>
-                  {/* Purple Earbud outer bud */}
                   <mesh
-                    position={[side * 0.015, -0.006, 0.008]}
+                    position={[side * 0.01, 0, 0.005]}
+                    scale={[0.38, 0.72, 0.5]}
+                  >
+                    <sphereGeometry args={[0.034, 12, 10]} />
+                    <meshStandardMaterial
+                      color={COLORS.skinShade}
+                      roughness={0.75}
+                    />
+                  </mesh>
+                  {/* Glossy Lavender-Purple Earbud */}
+                  <mesh
+                    position={[side * 0.02, -0.008, 0.01]}
                     rotation={[0, 0, Math.PI / 2]}
                     castShadow
                   >
-                    <capsuleGeometry args={[0.013, 0.012, 8, 14]} />
+                    <capsuleGeometry args={[0.016, 0.016, 8, 14]} />
                     <meshStandardMaterial
                       color={COLORS.earbud}
-                      roughness={0.24}
+                      roughness={0.22}
                       metalness={0.18}
                     />
                   </mesh>
-                  {/* Purple Earbud inner ring */}
                   <mesh
-                    position={[side * 0.021, -0.006, 0.008]}
+                    position={[side * 0.028, -0.008, 0.01]}
                     rotation={[0, Math.PI / 2, 0]}
                   >
-                    <torusGeometry args={[0.009, 0.0025, 8, 16]} />
+                    <torusGeometry args={[0.011, 0.003, 8, 16]} />
                     <meshStandardMaterial
                       color={COLORS.earbudInner}
-                      roughness={0.22}
+                      roughness={0.2}
                       metalness={0.25}
                     />
                   </mesh>
                 </group>
               ))}
 
-              {/* ==================== WAVY MATTE-BLACK HAIR ==================== */}
-              <group position={[0, 0.025, -0.01]}>
-                {/* Top & back crown volume */}
-                <mesh position={[0, 0.055, -0.01]} scale={[1.05, 0.96, 1.07]} castShadow>
-                  <sphereGeometry args={[0.195, 28, 22]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
-                </mesh>
-                {/* Upper wave volume (higher left-center wave ridge) */}
+              {/* ==================== SCULPTED SWEPT CURTAIN BLACK HAIR ==================== */}
+              <group position={[0, 0.055, -0.025]}>
+                {/* Sleek crown dome sitting high so brows & eyes are cleanly visible */}
                 <mesh
-                  position={[-0.04, 0.135, 0.035]}
-                  rotation={[0.25, 0.2, 0.28]}
-                  scale={[1.15, 0.62, 1.08]}
+                  position={[0, 0.068, -0.015]}
+                  scale={[1.04, 0.88, 1.05]}
                   castShadow
                 >
-                  <sphereGeometry args={[0.135, 22, 18]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
-                </mesh>
-                <mesh
-                  position={[0.06, 0.118, 0.02]}
-                  rotation={[0.18, -0.25, -0.22]}
-                  scale={[1.05, 0.58, 1.05]}
-                  castShadow
-                >
-                  <sphereGeometry args={[0.125, 22, 18]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
+                  <sphereGeometry args={[0.255, 32, 24]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
                 </mesh>
 
-                {/* Layered back volume down to nape */}
-                <mesh position={[0, -0.01, -0.095]} scale={[1.04, 1.18, 0.72]} castShadow>
-                  <sphereGeometry args={[0.165, 24, 20]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.85} />
+                {/* Left-side swept top wave ridge */}
+                <mesh
+                  position={[-0.075, 0.165, 0.03]}
+                  rotation={[0.2, 0.2, 0.24]}
+                  scale={[1.18, 0.56, 1.05]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.165, 24, 18]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
                 </mesh>
-                <mesh position={[0, -0.105, -0.125]} rotation={[-0.18, 0, 0]} castShadow>
-                  <coneGeometry args={[0.12, 0.14, 14]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.86} />
+                {/* Right-side swept wave */}
+                <mesh
+                  position={[0.075, 0.145, 0.025]}
+                  rotation={[0.16, -0.22, -0.22]}
+                  scale={[1.12, 0.55, 1.04]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.155, 24, 18]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
                 </mesh>
-                {[-0.07, 0, 0.07].map((nx, i) => (
+
+                {/* Layered back crown + tapered nape tips (matching side profile images) */}
+                <mesh
+                  position={[0, -0.015, -0.12]}
+                  scale={[1.02, 1.12, 0.72]}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.225, 26, 20]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
+                </mesh>
+                {[-0.09, -0.03, 0.03, 0.09].map((nx, i) => (
                   <mesh
                     key={i}
-                    position={[nx, -0.155, -0.115]}
-                    rotation={[0.28, 0, nx * -0.8]}
+                    position={[nx, -0.205, -0.145]}
+                    rotation={[0.32, 0, nx * -0.7]}
                     castShadow
                   >
-                    <coneGeometry args={[0.042, 0.09, 10]} />
+                    <coneGeometry args={[0.045, 0.11, 10]} />
                     <meshStandardMaterial color={COLORS.hair} roughness={0.86} />
                   </mesh>
                 ))}
 
-                {/* Side sweeps behind & above ears */}
+                {/* Sleek sideburns sweeping past temples */}
+                {[-1, 1].map((side) => (
+                  <mesh
+                    key={side}
+                    position={[side * 0.225, 0.01, -0.005]}
+                    rotation={[0.08, 0, side * 0.16]}
+                    scale={[0.45, 0.92, 0.9]}
+                    castShadow
+                  >
+                    <sphereGeometry args={[0.14, 18, 16]} />
+                    <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
+                  </mesh>
+                ))}
+
+                {/* High parted curtain bangs (sweeping left & right above brows) */}
                 <mesh
-                  position={[-0.168, 0.02, -0.01]}
-                  rotation={[0.1, 0, -0.18]}
-                  scale={[0.48, 0.96, 0.92]}
+                  position={[-0.105, 0.112, 0.185]}
+                  rotation={[0.32, -0.35, 0.4]}
+                  scale={[1.08, 0.44, 0.68]}
                   castShadow
                 >
-                  <sphereGeometry args={[0.115, 18, 16]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
+                  <sphereGeometry args={[0.115, 18, 14]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
                 </mesh>
                 <mesh
-                  position={[0.168, 0.02, -0.01]}
-                  rotation={[0.1, 0, 0.18]}
-                  scale={[0.48, 0.96, 0.92]}
+                  position={[0.105, 0.102, 0.185]}
+                  rotation={[0.32, 0.35, -0.38]}
+                  scale={[1.05, 0.44, 0.68]}
                   castShadow
                 >
-                  <sphereGeometry args={[0.115, 18, 16]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
+                  <sphereGeometry args={[0.112, 18, 14]} />
+                  <meshStandardMaterial color={COLORS.hair} roughness={0.82} />
                 </mesh>
 
-                {/* Signature parted front bangs (swooping left + comma curl onto right forehead) */}
-                {/* Left sweep arching away from the part */}
-                <mesh
-                  position={[-0.078, 0.095, 0.118]}
-                  rotation={[0.35, -0.35, 0.42]}
-                  scale={[1.05, 0.46, 0.7]}
-                  castShadow
-                >
-                  <sphereGeometry args={[0.095, 18, 14]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
-                </mesh>
-                {/* Right-center comma/wave bang dipping gently onto forehead */}
-                <mesh
-                  position={[0.042, 0.088, 0.132]}
-                  rotation={[0.42, 0.22, -0.52]}
-                  scale={[0.92, 0.48, 0.65]}
-                  castShadow
-                >
-                  <sphereGeometry args={[0.09, 18, 14]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
-                </mesh>
-                {/* Tapered tip of the comma bang */}
-                <mesh
-                  position={[0.032, 0.048, 0.172]}
-                  rotation={[0.72, 0.15, -0.45]}
-                  castShadow
-                >
-                  <coneGeometry args={[0.026, 0.075, 12]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
-                </mesh>
-                {/* Secondary smaller fringe lock on right temple */}
-                <mesh
-                  position={[0.115, 0.058, 0.118]}
-                  rotation={[0.42, 0.55, -0.3]}
-                  scale={[0.75, 0.52, 0.6]}
-                  castShadow
-                >
-                  <sphereGeometry args={[0.072, 16, 12]} />
-                  <meshStandardMaterial color={COLORS.hair} roughness={0.84} />
+                {/* Signature graceful comma lock curling gently down between temples */}
+                <mesh geometry={commaLockGeo} position={[0, 0, 0.025]} castShadow>
+                  <meshStandardMaterial
+                    color={COLORS.hairHighlight}
+                    roughness={0.8}
+                  />
                 </mesh>
               </group>
             </group>
           </group>
 
           {/* ==================== LEFT ARM ==================== */}
-          <group ref={lShoulderRef} position={[-0.205, 0.37, 0]}>
-            {/* Upper arm (cream blazer sleeve) */}
-            <mesh position={[0, -0.115, 0]} castShadow>
-              <capsuleGeometry args={[0.052, 0.17, 10, 14]} />
-              <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
+          <group ref={lShoulderRef} position={[-0.205, 0.32, 0]}>
+            <mesh position={[0, -0.1, 0]} castShadow>
+              <capsuleGeometry args={[0.052, 0.15, 10, 14]} />
+              <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
             </mesh>
-            <group ref={lElbowRef} position={[0, -0.22, 0]}>
-              {/* Forearm (cream blazer sleeve) */}
-              <mesh position={[0, -0.105, 0]} castShadow>
-                <capsuleGeometry args={[0.046, 0.16, 10, 14]} />
-                <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
+            <group ref={lElbowRef} position={[0, -0.195, 0]}>
+              <mesh position={[0, -0.09, 0]} castShadow>
+                <capsuleGeometry args={[0.047, 0.14, 10, 14]} />
+                <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
               </mesh>
-              {/* Wrist cuff detail */}
-              <mesh position={[0, -0.195, 0]}>
-                <cylinderGeometry args={[0.046, 0.046, 0.02, 14]} />
-                <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.7} />
+              <mesh position={[0, -0.165, 0]}>
+                <cylinderGeometry args={[0.047, 0.047, 0.02, 14]} />
+                <meshStandardMaterial
+                  color={COLORS.blazerLapel}
+                  roughness={0.72}
+                />
               </mesh>
-              {/* Sculpted Hand */}
-              <group position={[0, -0.235, 0]}>
-                <mesh scale={[0.85, 1.08, 0.58]} castShadow>
-                  <sphereGeometry args={[0.038, 14, 12]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
-                </mesh>
-                {/* Thumb */}
-                <mesh position={[0.024, -0.008, 0.018]} rotation={[0.2, 0, -0.5]}>
-                  <capsuleGeometry args={[0.01, 0.022, 6, 8]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
-                </mesh>
-                {/* Fingers */}
-                <mesh position={[0, -0.042, 0]} scale={[0.92, 1.1, 0.58]}>
-                  <capsuleGeometry args={[0.024, 0.026, 6, 10]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
-                </mesh>
-              </group>
+              <StylizedHand isLeft />
             </group>
           </group>
 
           {/* ==================== RIGHT ARM ==================== */}
-          <group ref={rShoulderRef} position={[0.205, 0.37, 0]}>
-            {/* Upper arm (cream blazer sleeve) */}
-            <mesh position={[0, -0.115, 0]} castShadow>
-              <capsuleGeometry args={[0.052, 0.17, 10, 14]} />
-              <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
+          <group ref={rShoulderRef} position={[0.205, 0.32, 0]}>
+            <mesh position={[0, -0.1, 0]} castShadow>
+              <capsuleGeometry args={[0.052, 0.15, 10, 14]} />
+              <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
             </mesh>
-            <group ref={rElbowRef} position={[0, -0.22, 0]}>
-              {/* Forearm */}
-              <mesh position={[0, -0.105, 0]} castShadow>
-                <capsuleGeometry args={[0.046, 0.16, 10, 14]} />
-                <meshStandardMaterial color={COLORS.blazer} roughness={0.72} />
+            <group ref={rElbowRef} position={[0, -0.195, 0]}>
+              <mesh position={[0, -0.09, 0]} castShadow>
+                <capsuleGeometry args={[0.047, 0.14, 10, 14]} />
+                <meshStandardMaterial color={COLORS.blazer} roughness={0.76} />
               </mesh>
-              {/* Wrist cuff detail */}
-              <mesh position={[0, -0.195, 0]}>
-                <cylinderGeometry args={[0.046, 0.046, 0.02, 14]} />
-                <meshStandardMaterial color={COLORS.blazerLapel} roughness={0.7} />
+              <mesh position={[0, -0.165, 0]}>
+                <cylinderGeometry args={[0.047, 0.047, 0.02, 14]} />
+                <meshStandardMaterial
+                  color={COLORS.blazerLapel}
+                  roughness={0.72}
+                />
               </mesh>
-              {/* Sculpted Hand */}
-              <group position={[0, -0.235, 0]}>
-                <mesh scale={[0.85, 1.08, 0.58]} castShadow>
-                  <sphereGeometry args={[0.038, 14, 12]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
+              <StylizedHand isLeft={false} />
+            </group>
+          </group>
+        </group>
+
+        {/* ==================== LEGS (Wide-leg cream trousers + Horsebit Loafers) ==================== */}
+        {[
+          {
+            side: -1,
+            hipRef: lHipRef,
+            kneeRef: lKneeRef,
+            ankleRef: lAnkleRef,
+          },
+          {
+            side: 1,
+            hipRef: rHipRef,
+            kneeRef: rKneeRef,
+            ankleRef: rAnkleRef,
+          },
+        ].map(({ side, hipRef, kneeRef, ankleRef }) => (
+          <group key={side} ref={hipRef} position={[side * 0.1, -0.02, 0]}>
+            <mesh position={[0, -0.15, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.088, 0.084, 0.3, 18]} />
+              <meshStandardMaterial color={COLORS.trouser} roughness={0.78} />
+            </mesh>
+            <group ref={kneeRef} position={[0, -0.3, 0]}>
+              <mesh>
+                <sphereGeometry args={[0.082, 16, 12]} />
+                <meshStandardMaterial color={COLORS.trouser} roughness={0.78} />
+              </mesh>
+              <mesh position={[0, -0.145, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.082, 0.09, 0.29, 18]} />
+                <meshStandardMaterial color={COLORS.trouser} roughness={0.78} />
+              </mesh>
+              <group ref={ankleRef} position={[0, -0.29, 0]}>
+                <mesh
+                  position={[0, -0.022, 0.036]}
+                  scale={[0.92, 0.64, 1.52]}
+                  castShadow
+                >
+                  <capsuleGeometry args={[0.052, 0.048, 8, 14]} />
+                  <meshStandardMaterial color={COLORS.loafer} roughness={0.48} />
                 </mesh>
-                <mesh position={[-0.024, -0.008, 0.018]} rotation={[0.2, 0, 0.5]}>
-                  <capsuleGeometry args={[0.01, 0.022, 6, 8]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
+                <mesh
+                  position={[0, -0.052, 0.036]}
+                  scale={[0.95, 0.24, 1.55]}
+                  castShadow
+                >
+                  <capsuleGeometry args={[0.052, 0.048, 6, 12]} />
+                  <meshStandardMaterial
+                    color={COLORS.loaferSole}
+                    roughness={0.7}
+                  />
                 </mesh>
-                <mesh position={[0, -0.042, 0]} scale={[0.92, 1.1, 0.58]}>
-                  <capsuleGeometry args={[0.024, 0.026, 6, 10]} />
-                  <meshStandardMaterial color={COLORS.skin} roughness={0.62} />
+                <mesh position={[0, 0.008, 0.046]} rotation={[0.25, 0, 0]}>
+                  <boxGeometry args={[0.054, 0.01, 0.014]} />
+                  <meshStandardMaterial
+                    color={COLORS.loaferBit}
+                    roughness={0.28}
+                    metalness={0.75}
+                  />
                 </mesh>
               </group>
             </group>
           </group>
-        </group>
-
-        {/* ==================== LEFT LEG (Wide-leg cream trousers + Loafer) ==================== */}
-        <group ref={lHipRef} position={[-0.102, -0.02, 0]}>
-          {/* Thigh (wide trouser) */}
-          <mesh position={[0, -0.18, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.086, 0.082, 0.36, 18]} />
-            <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-          </mesh>
-          <group ref={lKneeRef} position={[0, -0.36, 0]}>
-            {/* Knee overlap */}
-            <mesh>
-              <sphereGeometry args={[0.081, 16, 12]} />
-              <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-            </mesh>
-            {/* Wide-leg shin */}
-            <mesh position={[0, -0.175, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.08, 0.086, 0.35, 18]} />
-              <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-            </mesh>
-            {/* Cream Loafer with Gold Horsebit */}
-            <group ref={lAnkleRef} position={[0, -0.35, 0]}>
-              <mesh position={[0, -0.025, 0.038]} scale={[0.92, 0.65, 1.55]} castShadow>
-                <capsuleGeometry args={[0.052, 0.05, 8, 14]} />
-                <meshStandardMaterial color={COLORS.loafer} roughness={0.48} />
-              </mesh>
-              {/* Dark outsole */}
-              <mesh position={[0, -0.056, 0.038]} scale={[0.95, 0.24, 1.58]} castShadow>
-                <capsuleGeometry args={[0.052, 0.05, 6, 12]} />
-                <meshStandardMaterial color={COLORS.loaferSole} roughness={0.7} />
-              </mesh>
-              {/* Gold horsebit clasp across vamp */}
-              <mesh position={[0, 0.006, 0.048]} rotation={[0.25, 0, 0]}>
-                <boxGeometry args={[0.056, 0.01, 0.014]} />
-                <meshStandardMaterial color={COLORS.loaferBit} roughness={0.28} metalness={0.75} />
-              </mesh>
-            </group>
-          </group>
-        </group>
-
-        {/* ==================== RIGHT LEG (Wide-leg cream trousers + Loafer) ==================== */}
-        <group ref={rHipRef} position={[0.102, -0.02, 0]}>
-          {/* Thigh */}
-          <mesh position={[0, -0.18, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.086, 0.082, 0.36, 18]} />
-            <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-          </mesh>
-          <group ref={rKneeRef} position={[0, -0.36, 0]}>
-            <mesh>
-              <sphereGeometry args={[0.081, 16, 12]} />
-              <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-            </mesh>
-            {/* Wide-leg shin */}
-            <mesh position={[0, -0.175, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.08, 0.086, 0.35, 18]} />
-              <meshStandardMaterial color={COLORS.trouser} roughness={0.76} />
-            </mesh>
-            {/* Cream Loafer with Gold Horsebit */}
-            <group ref={rAnkleRef} position={[0, -0.35, 0]}>
-              <mesh position={[0, -0.025, 0.038]} scale={[0.92, 0.65, 1.55]} castShadow>
-                <capsuleGeometry args={[0.052, 0.05, 8, 14]} />
-                <meshStandardMaterial color={COLORS.loafer} roughness={0.48} />
-              </mesh>
-              <mesh position={[0, -0.056, 0.038]} scale={[0.95, 0.24, 1.58]} castShadow>
-                <capsuleGeometry args={[0.052, 0.05, 6, 12]} />
-                <meshStandardMaterial color={COLORS.loaferSole} roughness={0.7} />
-              </mesh>
-              <mesh position={[0, 0.006, 0.048]} rotation={[0.25, 0, 0]}>
-                <boxGeometry args={[0.056, 0.01, 0.014]} />
-                <meshStandardMaterial color={COLORS.loaferBit} roughness={0.28} metalness={0.75} />
-              </mesh>
-            </group>
-          </group>
-        </group>
+        ))}
       </group>
     </group>
   );
