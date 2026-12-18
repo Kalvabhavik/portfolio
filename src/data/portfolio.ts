@@ -13,10 +13,10 @@ import type {
 export const PROFILE_CONFIG: ProfileConfig = {
   monogram: "KB",
   fullName: "Kalva Bhavik",
-  headline: "I build intelligent systems and software that solve real problems.",
+  headline: "I build intelligent and distributed systems that solve real problems.",
   subheadline:
-    "AI Engineer and Software Developer at IIIT Dharwad. Exploring the intersection of intelligent systems, modern software engineering, and scalable infrastructure.",
-  heroCallout: "ICPC Regionalist 2026 · CGPA 9.4/10 · First-Principles AI",
+    "AI Engineer focused on Distributed Systems at IIIT Dharwad. Exploring intelligent LLM architectures, multi-service infrastructure, and cross-platform engineering.",
+  heroCallout: "CGPA 9.4/10 · Distributed Systems · First-Principles AI",
   email: "kbhavik7890@gmail.com",
   location: "IIIT Dharwad · Hyderabad, India",
   githubHandle: "Kalvabhavik",
@@ -31,7 +31,7 @@ export const PROFILE_CONFIG: ProfileConfig = {
   aboutHeadline:
     "Engineering LLMs from raw tensors, zero-leakage RAG platforms, and cross-platform software.",
   aboutBio:
-    "Computer Science undergraduate at IIIT Dharwad (B.Tech CSE 2025–2029, CGPA 9.4/10) pursuing a Minor in Data Science & Artificial Intelligence at Daksh Gurukul, IIT Guwahati. My work spans from-scratch PyTorch Transformers, permission-enforced multi-store RAG with OpenFGA and MCP, and 9-rule biometric computer vision pipelines to cross-platform Flutter products and competitive programming as an ICPC Regionalist 2026.",
+    "Computer Science undergraduate at IIIT Dharwad (B.Tech CSE 2025–2029, CGPA 9.4/10) pursuing a Minor in Data Science & Artificial Intelligence at Daksh Gurukul, IIT Guwahati. My work spans from-scratch PyTorch Transformers, permission-enforced multi-store RAG with OpenFGA and MCP, and 9-rule biometric computer vision pipelines to distributed multi-service architectures and cross-platform Flutter products.",
   stats: [
     {
       value: "9.4/10",
@@ -39,9 +39,9 @@ export const PROFILE_CONFIG: ProfileConfig = {
       sublabel: "IIIT Dharwad (2025–2029)",
     },
     {
-      value: "ICPC '26",
-      label: "Regionalist",
-      sublabel: "Algorithmic Problem Solving",
+      value: "15-Svc",
+      label: "Distributed Systems",
+      sublabel: "OpenFGA · Qdrant · Neo4j · MCP",
     },
     {
       value: "DS & AI",
@@ -1763,26 +1763,8 @@ export const PROJECTS: Project[] = [
 
 export const EXPERIENCES: ExperienceItem[] = [
   {
-    id: "icpc-regionalist-2026",
-    indexLabel: "01",
-    role: "ICPC Regionalist 2026",
-    organization: "International Collegiate Programming Contest (ICPC)",
-    location: "India Regionals",
-    period: "2026",
-    type: "milestone",
-    markerColor: "cyan",
-    summary:
-      "Qualified for the ICPC Regional Contest 2026, applying C++ algorithmic problem solving across graphs, dynamic programming, greedy optimization, and number theory under strict contest time constraints.",
-    highlights: [
-      "Qualified for the 2026 ICPC Regional Contest.",
-      "Core focus on C++ STL, graph algorithms, DP, and asymptotic complexity optimization.",
-    ],
-    skills: ["C++", "Algorithms", "Graph Theory", "Dynamic Programming"],
-    verified: false,
-  },
-  {
     id: "qfis-core-ml",
-    indexLabel: "02",
+    indexLabel: "01",
     role: "Core ML Team",
     organization: "Q-FIS — IIIT Dharwad",
     location: "Dharwad, India",
@@ -1801,7 +1783,7 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
   {
     id: "gdg-iiitdwd",
-    indexLabel: "03",
+    indexLabel: "02",
     role: "Application Developer",
     organization: "Google Developer Group (GDG) — IIIT Dharwad",
     location: "Dharwad, India",
@@ -1819,7 +1801,7 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
   {
     id: "oscode-iiitdwd",
-    indexLabel: "04",
+    indexLabel: "03",
     role: "App & Web Developer",
     organization: "OS Code — IIIT Dharwad",
     location: "Dharwad, India",
@@ -1837,7 +1819,7 @@ export const EXPERIENCES: ExperienceItem[] = [
   },
   {
     id: "education-iiitdwd-iitg",
-    indexLabel: "05",
+    indexLabel: "04",
     role: "B.Tech CSE & Minor in DS & AI",
     organization: "IIIT Dharwad · Daksh Gurukul, IIT Guwahati",
     location: "Dharwad / Guwahati, India",
@@ -1851,7 +1833,7 @@ export const EXPERIENCES: ExperienceItem[] = [
       "Minor in Data Science and Artificial Intelligence — Daksh Gurukul, IIT Guwahati.",
       "Prior education: Excellencia Junior College, Hyderabad.",
     ],
-    skills: ["Computer Science", "Data Science", "Artificial Intelligence", "Systems"],
+    skills: ["Computer Science", "Data Science", "Artificial Intelligence", "Distributed Systems"],
     verified: true,
   },
 ];

@@ -74,7 +74,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               </span>
             </div>
             <p className="text-xs sm:text-sm font-medium text-muted">
-              AI Engineer · Software Developer · B.Tech CSE (IIIT Dharwad) ·
+              AI Engineer · Distributed Systems · B.Tech CSE (IIIT Dharwad) ·
               Minor in DS &amp; AI (IIT Guwahati)
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted">

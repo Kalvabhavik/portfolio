@@ -180,6 +180,37 @@ body {
   color: var(--muted);
 }
 
+/* Smooth project showcase & panel entrance animations */
+@keyframes workSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-work-slide {
+  animation: workSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-panel-fade {
+  animation: panelFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

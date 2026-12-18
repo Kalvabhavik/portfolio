@@ -7,6 +7,16 @@ import type { ExperienceMarkerColor, SectionId, ThemeMode } from "@/types/portfo
 import { KeycapMesh, type KeycapVariant } from "./KeycapMesh";
 import { KalvaAvatar } from "./KalvaAvatar";
 
+export const STAGE_X: Record<SectionId, number> = {
+  hero: 0,
+  about: 0,
+  craft: 0,
+  ai: 0,
+  work: 0,
+  path: 0,
+  contact: 0,
+};
+
 export interface StudioStagesProps {
   activeSection: SectionId;
   theme: ThemeMode;
@@ -248,9 +258,9 @@ function getMonitorScreenTexture(): THREE.CanvasTexture {
 
     ctx.fillStyle = "#ffffff";
     ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText("ICPC '26", 810, 248);
+    ctx.fillText("15-SVC", 810, 248);
     ctx.font = '600 12px "JetBrains Mono", monospace';
-    ctx.fillText("REGIONALIST", 810, 274);
+    ctx.fillText("RAG + MCP", 810, 274);
 
     // Bottom timeline pill in UI preview
     ctx.fillStyle = "#e6e2d8";
@@ -438,35 +448,40 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   const monitorTexture = useMemo(() => getMonitorScreenTexture(), []);
   const chairLogoTexture = useMemo(() => getChairLogoTexture(), []);
 
-  // Instant stage isolation prevents inactive stages from shrinking through adjacent views
-  const updateStageVisibility = (
+  // Smooth centered studio transition: incoming stage rises smoothly (0.90 -> 1.0)
+  // while outgoing stage sinks swiftly out of view (> 0.86) with zero miniature ghosting.
+  const updateStageTransition = (
     ref: React.RefObject<THREE.Group | null>,
     isActive: boolean,
-    dt: number
+    dt: number,
+    baseY = 0
   ) => {
     const g = ref.current;
     if (!g) return;
-    if (!isActive) {
-      g.visible = false;
-      g.scale.setScalar(0.92);
-      return;
+    if (isActive) {
+      g.visible = true;
+      const next = THREE.MathUtils.damp(g.scale.x, 1, 14, dt);
+      g.scale.setScalar(next);
+      g.position.y = baseY - (1 - next) * 1.2;
+    } else {
+      const next = THREE.MathUtils.damp(g.scale.x, 0.82, 22, dt);
+      g.scale.setScalar(next);
+      g.position.y = baseY - (1 - next) * 1.2;
+      g.visible = next > 0.86;
     }
-    g.visible = true;
-    const next = THREE.MathUtils.damp(g.scale.x, 1, 16, dt);
-    g.scale.setScalar(next);
   };
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.getElapsedTime();
 
-    updateStageVisibility(heroGroupRef, activeSection === "hero", dt);
-    updateStageVisibility(aboutGroupRef, activeSection === "about", dt);
-    updateStageVisibility(craftGroupRef, activeSection === "craft", dt);
-    updateStageVisibility(aiGroupRef, activeSection === "ai", dt);
-    updateStageVisibility(workGroupRef, activeSection === "work", dt);
-    updateStageVisibility(pathGroupRef, activeSection === "path", dt);
-    updateStageVisibility(contactGroupRef, activeSection === "contact", dt);
+    updateStageTransition(heroGroupRef, activeSection === "hero", dt, 0);
+    updateStageTransition(aboutGroupRef, activeSection === "about", dt, 0);
+    updateStageTransition(craftGroupRef, activeSection === "craft", dt, 0);
+    updateStageTransition(aiGroupRef, activeSection === "ai", dt, 0);
+    updateStageTransition(workGroupRef, activeSection === "work", dt, 0);
+    updateStageTransition(pathGroupRef, activeSection === "path", dt, 0);
+    updateStageTransition(contactGroupRef, activeSection === "contact", dt, -0.24);
 
     // 1. HERO MORPH: Giant purple keycap + orbiting keys -> 2-row KALVA / BHAVIK keyboard
     if (heroGroupRef.current?.visible) {
@@ -634,7 +649,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
   return (
     <group>
       {/* ==================== 1. HERO STAGE ==================== */}
-      <group ref={heroGroupRef}>
+      <group ref={heroGroupRef} position={[0, 0, 0]}>
         {HERO_KEYS.map((spec, idx) => (
           <group
             key={`${spec.letter}-${idx}`}
@@ -661,7 +676,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 2. ABOUT STAGE (Interactive Desk) ==================== */}
-      <group ref={aboutGroupRef} position={[-1.55, 0, 0]} scale={0.001} visible={false}>
+      <group ref={aboutGroupRef} position={[-1.55, 0, 0]} scale={0.9} visible={false}>
         <group ref={deskRigRef} rotation={[0, deskRotationY, 0]}>
           {/* Matte White/Cream Tabletop */}
           <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
@@ -884,7 +899,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 3. CRAFT STAGE ==================== */}
-      <group ref={craftGroupRef} scale={0.001} visible={false}>
+      <group ref={craftGroupRef} position={[0, 0, 0]} scale={0.9} visible={false}>
         <KalvaAvatar
           pose="craft-present"
           position={[-0.25, 0, 0]}
@@ -991,7 +1006,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 4. AI & PROMPTING STAGE ==================== */}
-      <group ref={aiGroupRef} scale={0.001} visible={false}>
+      <group ref={aiGroupRef} position={[0, 0, 0]} scale={0.9} visible={false}>
         <KalvaAvatar
           pose="ai-present"
           position={[-0.25, 0, 0]}
@@ -1179,17 +1194,17 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 5. WORK STAGE (Left-positioned showcase) ==================== */}
-      <group ref={workGroupRef} scale={0.001} visible={false}>
+      <group ref={workGroupRef} position={[0, 0, 0]} scale={0.9} visible={false}>
         <KalvaAvatar
           pose="work-showcase"
-          position={[-2.9, 0, 0.15]}
-          rotation={[0, 0.18 + ((activeWorkIndex % 3) - 1) * 0.04, 0]}
+          position={[-2.9, 0, 0.15 + Math.sin(activeWorkIndex * 1.1) * 0.08]}
+          rotation={[0, 0.18 + ((activeWorkIndex % 3) - 1) * 0.05, 0]}
           lookOffset={lookOffset}
         />
       </group>
 
       {/* ==================== 6. PATH STAGE (Track + Diamond Beacons + Walking Avatar) ==================== */}
-      <group ref={pathGroupRef} scale={0.001} visible={false}>
+      <group ref={pathGroupRef} position={[0, 0, 0]} scale={0.9} visible={false}>
         {/* Kalva walking in right-facing profile along the purple track */}
         <KalvaAvatar
           pose="path-walk"
@@ -1288,7 +1303,7 @@ export const StudioStages: React.FC<StudioStagesProps> = ({
       </group>
 
       {/* ==================== 7. CONTACT STAGE ==================== */}
-      <group ref={contactGroupRef} position={[2.05, -0.24, 0]} scale={0.001} visible={false}>
+      <group ref={contactGroupRef} position={[2.05, -0.24, 0]} scale={0.9} visible={false}>
         <group position={[0, 0.1, 0]} rotation={[0.14, -0.22, 0]}>
           {/* Tilted Neon-Lime Keycap */}
           <KeycapMesh variant="lime" label="" scale={1.95} />

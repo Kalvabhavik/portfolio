@@ -89,7 +89,7 @@ export function ContactSection({ onOpenContact }: ContactSectionProps) {
           <div className="border-t border-border/70 pt-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               © 2026 {PROFILE_CONFIG.fullName.toUpperCase()} · IIIT DHARWAD · AI
-              ENGINEER &amp; ICPC REGIONALIST 2026
+              ENGINEER &amp; DISTRIBUTED SYSTEMS
             </p>
           </div>
         </div>

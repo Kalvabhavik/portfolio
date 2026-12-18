@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUpRight, FileText, Mail, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { PROFILE_CONFIG } from "@/data/portfolio";
 
 interface HeroSectionProps {
@@ -72,14 +72,6 @@ export function HeroSection({
                   />
                 </svg>
               </div>
-
-              {/* Subtle prominent ICPC Regionalist 2026 badge */}
-              <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-violet/30 bg-surface-pill px-3.5 py-1.5 shadow-[var(--shadow-pill)] backdrop-blur-md">
-                <Trophy className="h-3.5 w-3.5 text-violet" />
-                <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-strong">
-                  ICPC Regionalist 2026
-                </span>
-              </div>
             </div>
           </div>
 
@@ -95,19 +87,13 @@ export function HeroSection({
             >
               {/* Bottom-left bold display headline */}
               <div className="max-w-xl">
-                <div className="pointer-events-auto mb-2.5 inline-flex items-center gap-2 rounded-full border border-violet/30 bg-surface-pill px-3 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md md:hidden">
-                  <Trophy className="h-3.5 w-3.5 text-violet" />
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-strong">
-                    ICPC Regionalist 2026
-                  </span>
-                </div>
                 <div className="w-fit rounded-2xl border border-border/50 bg-card-elevated/80 px-4 py-3 shadow-[var(--shadow-pill)] backdrop-blur-md lg:w-auto lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
                   <h1 className="text-[2.05rem] font-extrabold tracking-[-0.035em] text-ink-strong leading-[0.98] sm:text-5xl lg:text-[4.15rem]">
                     I build
                     <br />
-                    intelligent systems
+                    intelligent &amp;
                     <br />
-                    &amp; software.
+                    distributed systems.
                   </h1>
                 </div>
               </div>
@@ -194,7 +180,7 @@ export function HeroSection({
                 {PROFILE_CONFIG.fullName}
               </p>
               <p className="mt-1 text-base sm:text-xl font-bold tracking-tight text-ink-strong">
-                AI Engineer · Software Developer · ICPC Regionalist 2026
+                AI Engineer · Distributed Systems · IIIT Dharwad
               </p>
               {lastClickedKey && (
                 <span className="mt-2 rounded-full border border-violet/30 bg-violet-soft px-3 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-violet">

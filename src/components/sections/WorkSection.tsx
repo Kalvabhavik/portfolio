@@ -40,7 +40,7 @@ export function WorkSection({
     <section
       id="work"
       aria-label="Selected work"
-      className="relative w-full pointer-events-none lg:min-h-[115vh]"
+      className="relative w-full pointer-events-none lg:min-h-[600vh]"
     >
       <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-4">
@@ -80,23 +80,25 @@ export function WorkSection({
             <div className="hidden lg:block lg:col-span-3" aria-hidden="true" />
 
             {/* Center: Warm-cream rounded-bevel showcase frame */}
-            <div className="pointer-events-auto lg:col-span-5">
+            <div key={`frame-${project.id}`} className="pointer-events-auto lg:col-span-5 animate-work-slide">
               <ProjectVisualFrame
-                key={project.id}
                 project={project}
                 onOpenCaseStudy={() => onOpenCaseStudy(project)}
               />
             </div>
 
             {/* Right: Counter, tags, title, summary, Case Study CTA, diamond pagination */}
-            <div className="pointer-events-auto lg:col-span-4 space-y-4 rounded-2xl border border-border/70 bg-card-elevated/80 p-5 backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <div key={`meta-${project.id}`} className="pointer-events-auto lg:col-span-4 space-y-4 rounded-2xl border border-border/70 bg-card-elevated/80 p-5 backdrop-blur-md lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none animate-work-slide">
               <div className="flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5 font-mono">
+                <div className="flex items-baseline gap-2 font-mono">
                   <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-strong">
                     {project.indexLabel}
                   </span>
                   <span className="text-xs text-muted">
                     / {String(PROJECTS.length).padStart(2, "0")}
+                  </span>
+                  <span className="hidden lg:inline-block ml-2 text-[10px] uppercase tracking-[0.12em] text-muted-soft">
+                    · Scroll to cycle
                   </span>
                 </div>
 

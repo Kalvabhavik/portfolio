@@ -63,6 +63,7 @@ export function PortfolioStage() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
+  const lastSyncedWorkScrollIdx = useRef(0);
   const lastSyncedPathScrollIdx = useRef(0);
 
   // Scroll progress & active section observer (rAF throttled)
@@ -99,6 +100,18 @@ export function PortfolioStage() {
         const raw = (scrollY - currentEl.offsetTop) / travel;
         const clamped = Math.max(0, Math.min(1, raw));
         setSectionProgress(clamped);
+
+        if (currentId === "work" && window.innerWidth >= 1024) {
+          const maxIdx = Math.max(1, PROJECTS.length - 1);
+          const scrollIdx = Math.min(
+            maxIdx,
+            Math.max(0, Math.round(clamped * maxIdx))
+          );
+          if (scrollIdx !== lastSyncedWorkScrollIdx.current) {
+            lastSyncedWorkScrollIdx.current = scrollIdx;
+            setActiveWorkIndex(scrollIdx);
+          }
+        }
 
         if (currentId === "path") {
           const maxIdx = Math.max(1, EXPERIENCES.length - 1);
@@ -176,6 +189,26 @@ export function PortfolioStage() {
       top: progress * maxScroll,
       behavior: "auto",
     });
+  }, []);
+
+  const handleSelectWorkIndex = useCallback((index: number) => {
+    const safeIdx =
+      ((index % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+    lastSyncedWorkScrollIdx.current = safeIdx;
+    setActiveWorkIndex(safeIdx);
+
+    if (window.innerWidth >= 1024) {
+      const workEl = document.getElementById("work");
+      if (workEl) {
+        const vh = window.innerHeight || 1;
+        const travel = Math.max(0, workEl.offsetHeight - vh);
+        const maxIdx = Math.max(1, PROJECTS.length - 1);
+        const targetY = workEl.offsetTop + (safeIdx / maxIdx) * travel;
+        if (Math.abs(window.scrollY - targetY) > 12) {
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
+      }
+    }
   }, []);
 
   const handleSelectPathIndex = useCallback((index: number) => {
@@ -311,7 +344,7 @@ export function PortfolioStage() {
 
         <WorkSection
           activeWorkIndex={activeWorkIndex}
-          onSelectWork={setActiveWorkIndex}
+          onSelectWork={handleSelectWorkIndex}
           onOpenCaseStudy={(project) => setCaseStudyProject(project)}
           onOpenAllProjects={handleOpenAllProjects}
         />

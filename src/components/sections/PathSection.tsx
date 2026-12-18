@@ -56,7 +56,7 @@ export function PathSection({
     <section
       id="path"
       aria-label="The Path and Credentials"
-      className="relative w-full pointer-events-none lg:min-h-[160vh]"
+      className="relative w-full pointer-events-none lg:min-h-[220vh]"
     >
       <div className="lg:sticky lg:top-0 flex w-full flex-col justify-between px-4 pb-24 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:min-h-screen">
         <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-4">
@@ -105,7 +105,10 @@ export function PathSection({
           {/* Mode 1: Timeline & Experience (Right-side card over walking 3D avatar & beacons) */}
           {activeTab === "timeline" && (
             <div className="my-auto flex w-full flex-col items-end justify-center">
-              <div className="pointer-events-auto studio-card w-full max-w-md rounded-2xl p-5 sm:p-6 space-y-4">
+              <div
+                key={activeExp.id}
+                className="pointer-events-auto studio-card w-full max-w-md rounded-2xl p-5 sm:p-6 space-y-4 animate-panel-fade"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-mono text-[11px] text-muted">
                     <span

@@ -24,14 +24,13 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "Kalva Bhavik — AI Engineer, Software Developer & ICPC Regionalist 2026",
+  title: "Kalva Bhavik — AI Engineer & Distributed Systems",
   description:
-    "Interactive 3D engineering portfolio of Kalva Bhavik — AI Engineer, Full-Stack & Flutter Developer, and ICPC Regionalist 2026 building agentic AI systems, LLM architectures, and resilient software.",
+    "Interactive 3D engineering portfolio of Kalva Bhavik — AI Engineer focused on Distributed Systems, agentic AI workflows, LLM architectures, and Flutter engineering.",
   keywords: [
     "Kalva Bhavik",
     "AI Engineer",
-    "Software Developer",
-    "ICPC Regionalist 2026",
+    "Distributed Systems",
     "LLM Engineering",
     "Agentic AI",
     "Flutter Developer",
@@ -40,17 +39,17 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Kalva Bhavik", url: "https://github.com/Kalvabhavik" }],
   openGraph: {
-    title: "Kalva Bhavik — AI Engineer, Software Developer & ICPC Regionalist 2026",
+    title: "Kalva Bhavik — AI Engineer & Distributed Systems",
     description:
-      "Building LLM architectures, agentic workflows, full-stack systems, and Flutter apps from first principles.",
+      "Building LLM architectures, agentic workflows, distributed systems, and Flutter apps from first principles.",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kalva Bhavik — AI Engineer & Software Developer",
+    title: "Kalva Bhavik — AI Engineer & Distributed Systems",
     description:
-      "AI Engineer, Software Developer, and ICPC Regionalist 2026. Explore interactive 3D architecture showcases and shipped systems.",
+      "AI Engineer focused on Distributed Systems. Explore interactive 3D architecture showcases and shipped systems.",
   },
 };
 

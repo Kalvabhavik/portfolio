@@ -65,8 +65,8 @@ export function TopChrome({
             {PROFILE_CONFIG.monogram}
           </button>
 
-          {/* Center: Name + subtle ICPC Regionalist 2026 badge */}
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border/70 bg-surface-pill/85 px-3 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md">
+          {/* Center: Name */}
+          <div className="pointer-events-auto flex items-center rounded-full border border-border/70 bg-surface-pill/85 px-3.5 py-1 shadow-[var(--shadow-pill)] backdrop-blur-md">
             <button
               type="button"
               onClick={() => onNavigateSection("hero")}
@@ -74,14 +74,6 @@ export function TopChrome({
             >
               {PROFILE_CONFIG.fullName}
             </button>
-            <span
-              aria-hidden="true"
-              className="hidden sm:inline-block h-3 w-[1px] bg-border-strong"
-            />
-            <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet" />
-              ICPC Regionalist 2026
-            </span>
           </div>
 
           {/* Right: MENU = pill button */}
@@ -126,7 +118,7 @@ export function TopChrome({
                     {PROFILE_CONFIG.fullName}
                   </p>
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                    Studio Index · ICPC Regionalist 2026
+                    Studio Index · AI Engineer · Distributed Systems
                   </p>
                 </div>
               </div>
