@@ -40,6 +40,8 @@ jobs:
       - name: Build static Next.js export
         run: npm run build
         env:
+          DEPLOY_TARGET: github-pages
+          NEXT_PUBLIC_BASE_PATH: /portfolio
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Add .nojekyll to exported output

@@ -9,12 +9,12 @@ import { KalvaAvatar } from "./KalvaAvatar";
 
 export const STAGE_X: Record<SectionId, number> = {
   hero: 0,
-  about: 14,
-  craft: 28,
-  ai: 42,
-  work: 56,
-  path: 70,
-  contact: 86,
+  about: 24,
+  craft: 48,
+  ai: 72,
+  work: 96,
+  path: 120,
+  contact: 144,
 };
 
 export interface StudioStagesProps {
@@ -491,7 +491,7 @@ export const StudioStages: React.FC<StudioStagesProps> = memo(({
 
     // Cull only stages well outside the camera pan window so glides never hit empty gaps
     const isNearCamera = (section: SectionId) =>
-      Math.abs(STAGE_X[section] - camX) <= (section === "path" ? 15.2 : 19);
+      Math.abs(STAGE_X[section] - camX) <= (section === "path" ? 24.5 : 28);
 
     if (heroGroupRef.current) heroGroupRef.current.visible = isNearCamera("hero");
     if (aboutGroupRef.current) aboutGroupRef.current.visible = isNearCamera("about");

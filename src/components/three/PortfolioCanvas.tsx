@@ -25,11 +25,10 @@ export interface PortfolioCanvasProps {
   className?: string;
 }
 
-const CANVAS_DPR: [number, number] = [1, 1.5];
-const CANVAS_GL: THREE.WebGLRendererParameters & { preserveDrawingBuffer?: boolean } = {
+const CANVAS_DPR: [number, number] = [1, 1.75];
+const CANVAS_GL: THREE.WebGLRendererParameters = {
   antialias: true,
   alpha: true,
-  preserveDrawingBuffer: true,
   powerPreference: "high-performance",
 };
 const CANVAS_SHADOWS = { type: THREE.PCFShadowMap };
@@ -310,15 +309,15 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
         position={[5.5, 8.5, 6.2]}
         intensity={1.85}
         castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-6}
-        shadow-camera-right={6}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-4}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-8}
+        shadow-camera-right={8}
+        shadow-camera-top={8}
+        shadow-camera-bottom={-8}
         shadow-camera-near={1}
-        shadow-camera-far={26}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.025}
+        shadow-camera-far={28}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
       />
       <directionalLight
         ref={fillLightRef}
@@ -334,8 +333,8 @@ const StudioLightingAndCamera: React.FC<StudioRigProps> = ({
       />
 
       {/* Transparent studio shadow catcher spanning all studio stages */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[43, -0.002, 0]} receiveShadow>
-        <planeGeometry args={[144, 56]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[72, -0.002, 0]} receiveShadow>
+        <planeGeometry args={[240, 64]} />
         <shadowMaterial ref={shadowMatRef} transparent opacity={0.14} color="#1e1b2e" />
       </mesh>
     </>
@@ -371,11 +370,12 @@ const emptySubscribe = () => () => {};
 
 function getWebGLSnapshot(): boolean {
   try {
+    if (!window.WebGLRenderingContext) return false;
     const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -407,10 +407,29 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = memo(({
     getWebGLServerSnapshot
   );
   const [isDraggingDesk, setIsDraggingDesk] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   const lookOffsetRef = useRef<[number, number]>([0, 0]);
   const deskRotationRef = useRef(0.58);
   const dragStartRef = useRef<{ x: number; startRot: number } | null>(null);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+  const contextHandlersRef = useRef<{
+    lost: (e: Event) => void;
+    restored: () => void;
+  } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      const el = canvasElRef.current;
+      const handlers = contextHandlersRef.current;
+      if (el && handlers) {
+        el.removeEventListener("webglcontextlost", handlers.lost);
+        el.removeEventListener("webglcontextrestored", handlers.restored);
+      }
+      canvasElRef.current = null;
+      contextHandlersRef.current = null;
+    };
+  }, []);
 
   // Reset desk rotation smoothly to signature 3/4 rear-left angle when entering About
   useEffect(() => {
@@ -508,38 +527,69 @@ export const PortfolioCanvas: React.FC<PortfolioCanvasProps> = memo(({
           }
         }}
       >
-        <Canvas
-          shadows={CANVAS_SHADOWS}
-          dpr={CANVAS_DPR}
-          gl={CANVAS_GL}
-          camera={CANVAS_CAMERA}
+        <div
+          className={
+            contextLost
+              ? "pointer-events-none absolute inset-0 opacity-0"
+              : "h-full w-full"
+          }
         >
-          <StudioLightingAndCamera
-            activeSection={activeSection}
-            theme={theme}
-            heroScrollProgress={heroScrollProgress}
-            heroScrollProgressRef={heroScrollProgressRef}
-            lookOffsetRef={lookOffsetRef}
-          />
-          <StudioStages
-            activeSection={activeSection}
-            theme={theme}
-            heroScrollProgress={heroScrollProgress}
-            heroScrollProgressRef={heroScrollProgressRef}
-            heroIsPartB={heroIsPartB}
-            activeCraftIndex={activeCraftIndex}
-            activePillarIndex={activePillarIndex}
-            activeWorkIndex={activeWorkIndex}
-            pathIndex={activePathIndex}
-            pathProgress={pathProgress}
-            pathProgressRef={pathProgressRef}
-            pathMarkers={pathMarkers}
-            deskRotationRef={deskRotationRef}
-            lookOffsetRef={lookOffsetRef}
-            onSelectPathIndex={onSelectPathIndex}
-            onHeroKeyClick={onHeroKeyClick}
-          />
-        </Canvas>
+          <Canvas
+            shadows={CANVAS_SHADOWS}
+            dpr={CANVAS_DPR}
+            gl={CANVAS_GL}
+            camera={CANVAS_CAMERA}
+            onCreated={({ gl }) => {
+              const domElement = gl.domElement;
+              const prevEl = canvasElRef.current;
+              const prevHandlers = contextHandlersRef.current;
+              if (prevEl && prevHandlers) {
+                prevEl.removeEventListener("webglcontextlost", prevHandlers.lost);
+                prevEl.removeEventListener("webglcontextrestored", prevHandlers.restored);
+              }
+              const lost = (event: Event) => {
+                event.preventDefault();
+                setContextLost(true);
+              };
+              const restored = () => {
+                setContextLost(false);
+              };
+              domElement.addEventListener("webglcontextlost", lost, false);
+              domElement.addEventListener("webglcontextrestored", restored, false);
+              canvasElRef.current = domElement;
+              contextHandlersRef.current = { lost, restored };
+            }}
+          >
+            <StudioLightingAndCamera
+              activeSection={activeSection}
+              theme={theme}
+              heroScrollProgress={heroScrollProgress}
+              heroScrollProgressRef={heroScrollProgressRef}
+              lookOffsetRef={lookOffsetRef}
+            />
+            <StudioStages
+              activeSection={activeSection}
+              theme={theme}
+              heroScrollProgress={heroScrollProgress}
+              heroScrollProgressRef={heroScrollProgressRef}
+              heroIsPartB={heroIsPartB}
+              activeCraftIndex={activeCraftIndex}
+              activePillarIndex={activePillarIndex}
+              activeWorkIndex={activeWorkIndex}
+              pathIndex={activePathIndex}
+              pathProgress={pathProgress}
+              pathProgressRef={pathProgressRef}
+              pathMarkers={pathMarkers}
+              deskRotationRef={deskRotationRef}
+              lookOffsetRef={lookOffsetRef}
+              onSelectPathIndex={onSelectPathIndex}
+              onHeroKeyClick={onHeroKeyClick}
+            />
+          </Canvas>
+        </div>
+        {contextLost && (
+          <div className="absolute inset-0 z-10">{fallbackView}</div>
+        )}
       </div>
     </CanvasErrorBoundary>
   );
